@@ -48,9 +48,6 @@ jobs:
           JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
         run: ./gradlew test
 
-      - name: Lint (ktlint)
-        run: ./gradlew ktlintCheck
-
       - name: Decode signing keystore
         if: env.SIGNING_KEYSTORE_BASE64 != ''
         run: |
@@ -73,6 +70,9 @@ jobs:
         with:
           name: triplay-release-apks
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Lint (ktlint)
+        run: ./gradlew ktlintCheck
 
       - name: Upload build reports
         if: always()

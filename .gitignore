@@ -55,3 +55,4 @@ docs/*
 *.jks
 secrets.txt
 keystore.properties
+commit_message.txt

@@ -16,6 +16,7 @@ class TopLevelNavigationTest {
         assertEquals(
             listOf(
                 TopLevelDestination.MEDIA,
+                TopLevelDestination.MUSIC,
                 TopLevelDestination.PLAYLISTS,
                 TopLevelDestination.NETWORK,
                 TopLevelDestination.MORE,

@@ -5,6 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Added
+- Music tab in the bottom bar: songs, albums and artists, built from the device's MediaStore.
+- Album and artist detail screens, play and shuffle buttons, and the current song highlighted in lists.
+- Music playback in its own background service (separate from the video player) with a media notification, lock-screen controls and audio-focus handling.
+- Now-playing bar and a full player sheet (seek bar, previous/next, shuffle, repeat).
+- Permission screen for audio access, with a shortcut to app settings.
+- Unit tests for library grouping and duration formatting.
+
+### Changed
+- Bottom bar items are slightly narrower so five tabs fit next to the floating button on small phones.
+
+### Notes
+- The Music tab is original code on Media3 and MediaStore. Auxio's engine (patched Media3 and native tag reading) is not included yet; see README roadmap.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

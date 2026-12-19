@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_tab_songs">Songs</string>
+    <string name="music_tab_albums">Albums</string>
+    <string name="music_tab_artists">Artists</string>
+    <string name="music_permission_title">Allow access to your music</string>
+    <string name="music_permission_message">Triplay needs permission to read the audio files on your device to build your music library. Your files never leave your device.</string>
+    <string name="music_permission_grant">Grant access</string>
+    <string name="music_permission_settings">Open app settings</string>
+    <string name="music_empty">No music found on this device</string>
+    <string name="music_failed">Couldn\'t read your music library</string>
+    <string name="music_play_all">Play</string>
+    <string name="music_shuffle_all">Shuffle</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Next</string>
+    <string name="music_previous">Previous</string>
+    <string name="music_shuffle">Shuffle mode</string>
+    <string name="music_repeat">Repeat mode</string>
+    <string name="music_back">Back</string>
+    <string name="music_notification_channel">Music playback</string>
+    <plurals name="music_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="music_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+</resources>

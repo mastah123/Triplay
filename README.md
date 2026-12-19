@@ -6,23 +6,28 @@ One Android app for your **videos**, your **music** and **online** streaming, in
 
 ## Status
 
-Early development. Release 0.1.0 contains the **Videos** experience. Music and Online arrive in later releases.
+Early development. Release 0.2.0 adds the **Music** tab next to **Videos**. Online arrives in a later release.
 
 | Release | Scope | State |
 |---|---|---|
 | 0.1.0 | Project shell, Videos, CI and signing | Done |
-| 0.2.0 | Music tab (Auxio-based) | Planned |
+| 0.2.0 | Music tab: songs, albums, artists, background playback | Done |
+| 0.2.1 | Music playlists, queue view and search | Planned |
 | 0.3.0 | Online tab: search and play | Planned |
 | 0.4.0 | Online watch history and downloads | Planned |
 | 0.5.0 | Mini player across tabs | Planned |
 
-## Features (0.1.0)
+## Features
+
+**Music (0.2.0):** songs, albums and artists from your device, play and shuffle, background playback with notification controls, now-playing bar and full player.
+
+**Videos (0.1.0):**
 
 Inherited from NextPlayer: folder and file browsing, gesture controls (brightness, volume, seek, zoom), audio and subtitle track selection, external subtitles, playback speed, picture-in-picture, background playback, network storage (SMB/FTP/SFTP/WebDAV), play from URL, search, Material 3 theming.
 
 ## Tech stack
 
-Kotlin, Jetpack Compose, Media3 ExoPlayer, Room, DataStore, Koin. Multi-module: `app`, `core:*`, `feature:*`.
+Kotlin, Jetpack Compose, Media3 ExoPlayer and MediaSession, Room, DataStore, Koin. Multi-module: `app`, `core:*`, `feature:*` (including `feature:music`).
 
 ## Build
 
@@ -47,4 +52,4 @@ Your data stays on your device. See `PRIVACY`.
 
 ## Credits and license
 
-Built on NextPlayer, with Auxio and NewPipeExtractor planned. See `NOTICE.md`. Licensed under GPL-3.0 (`LICENSE`).
+Videos are built on NextPlayer. The Music tab is original code inspired by Auxio. NewPipeExtractor is planned for Online. See `NOTICE.md`. Licensed under GPL-3.0 (`LICENSE`).
