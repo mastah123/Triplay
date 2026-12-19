@@ -1,0 +1,50 @@
+# Triplay
+
+One Android app for your **videos**, your **music** and **online** streaming, in the spirit of all-in-one players like PLAYit. Free, open source, no ads, no accounts.
+
+![Version](https://img.shields.io/badge/version-0.1.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
+
+## Status
+
+Early development. Release 0.1.0 contains the **Videos** experience. Music and Online arrive in later releases.
+
+| Release | Scope | State |
+|---|---|---|
+| 0.1.0 | Project shell, Videos, CI and signing | Done |
+| 0.2.0 | Music tab (Auxio-based) | Planned |
+| 0.3.0 | Online tab: search and play | Planned |
+| 0.4.0 | Online watch history and downloads | Planned |
+| 0.5.0 | Mini player across tabs | Planned |
+
+## Features (0.1.0)
+
+Inherited from NextPlayer: folder and file browsing, gesture controls (brightness, volume, seek, zoom), audio and subtitle track selection, external subtitles, playback speed, picture-in-picture, background playback, network storage (SMB/FTP/SFTP/WebDAV), play from URL, search, Material 3 theming.
+
+## Tech stack
+
+Kotlin, Jetpack Compose, Media3 ExoPlayer, Room, DataStore, Koin. Multi-module: `app`, `core:*`, `feature:*`.
+
+## Build
+
+Requirements: JDK 17, Android SDK (compileSdk 37).
+
+```
+./gradlew assembleDebug
+./gradlew test ktlintCheck
+```
+
+## CI and signing
+
+GitHub Actions (`.github/workflows/build.yaml`) builds on every push to `master` and on pull requests. Add these repository secrets to get signed release APKs:
+
+`SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`
+
+Keystores and secrets are never stored in the repository.
+
+## Privacy
+
+Your data stays on your device. See `PRIVACY`.
+
+## Credits and license
+
+Built on NextPlayer, with Auxio and NewPipeExtractor planned. See `NOTICE.md`. Licensed under GPL-3.0 (`LICENSE`).
