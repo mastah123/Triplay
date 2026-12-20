@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
+### Added
+- Online tab now has Search, History and Downloads sections.
+- Watch history: everything played from the Online tab is remembered (newest first, up to 200 items), can be replayed, removed one by one or cleared. Stored only on the device.
+- Downloads: "Download audio" and "Download video" in each item's menu. The system download manager does the transfer with a notification; files go to Downloads/Triplay on Android 10 and newer, or to Triplay's own folder on older versions.
+- Downloads list with live progress, play (audio in the music player, video in the video player) and remove (deletes the file).
+- Unit tests for history ordering and limit, download file names and progress.
+
+### Notes
+- Streams that only exist as HLS cannot be downloaded; the app says so.
+- An item already downloaded or downloading is not downloaded twice; remove it from Downloads first to fetch it again.
+
 ## [0.4.1] - 2026-12-20
 
 ### Fixed

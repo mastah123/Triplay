@@ -5,19 +5,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.ui.MiniPlayer
+import app.triplay.feature.online.data.OnlineDownloads
+import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.OnlineSearchController
 import app.triplay.feature.online.model.OnlineItem
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
@@ -28,35 +35,59 @@ fun OnlineScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by OnlineSearchController.state.collectAsStateWithLifecycle()
+    val history by OnlineHistory.state.collectAsStateWithLifecycle()
+    val downloads by OnlineDownloads.state.collectAsStateWithLifecycle()
+    var section by rememberSaveable { mutableStateOf(value = OnlineSection.SEARCH) }
     var resolvingUrl by remember { mutableStateOf<String?>(value = null) }
 
     LaunchedEffect(key1 = Unit) {
         MusicController.connect(context)
+        OnlineHistory.load(context)
+        OnlineDownloads.load(context)
     }
 
-    fun play(item: OnlineItem, asVideo: Boolean) {
+    fun launchResolving(item: OnlineItem, block: suspend () -> Unit) {
         if (resolvingUrl != null) return
         scope.launch {
             resolvingUrl = item.url
             try {
-                if (asVideo) {
-                    playOnlineVideo(
-                        context,
-                        state.service,
-                        item,
-                    )
-                } else {
-                    playOnlineAudio(
-                        context,
-                        state.service,
-                        item,
-                    )
-                }
+                block()
             } finally {
                 resolvingUrl = null
             }
         }
     }
+
+    val handler = OnlineActionHandler(
+        resolvingUrl = resolvingUrl,
+        onPlay = { item, service, asVideo ->
+            launchResolving(item) {
+                if (asVideo) {
+                    playOnlineVideo(
+                        context,
+                        service,
+                        item,
+                    )
+                } else {
+                    playOnlineAudio(
+                        context,
+                        service,
+                        item,
+                    )
+                }
+            }
+        },
+        onDownload = { item, service, asVideo ->
+            launchResolving(item) {
+                downloadOnline(
+                    context,
+                    service,
+                    item,
+                    asVideo,
+                )
+            }
+        },
+    )
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -68,29 +99,37 @@ fun OnlineScreen() {
                 .statusBarsPadding()
                 .padding(bottom = LocalNavigationBottomPadding.current),
         ) {
-            OnlineSearchBar(
-                service = state.service,
-                initialQuery = state.query,
-                onSearch = OnlineSearchController::search,
-                onServiceSelected = OnlineSearchController::selectService,
-            )
+            PrimaryTabRow(selectedTabIndex = section.ordinal) {
+                OnlineSection.entries.forEach { entry ->
+                    Tab(
+                        selected = entry == section,
+                        onClick = { section = entry },
+                        text = { Text(text = stringResource(entry.titleRes)) },
+                    )
+                }
+            }
             Column(modifier = Modifier.weight(weight = 1f)) {
-                OnlineResults(
-                    state = state,
-                    resolvingUrl = resolvingUrl,
-                    onPlayAudio = {
-                        play(
-                            item = it,
-                            asVideo = false,
+                when (section) {
+                    OnlineSection.SEARCH -> {
+                        OnlineSearchBar(
+                            service = state.service,
+                            initialQuery = state.query,
+                            onSearch = OnlineSearchController::search,
+                            onServiceSelected = OnlineSearchController::selectService,
                         )
-                    },
-                    onPlayVideo = {
-                        play(
-                            item = it,
-                            asVideo = true,
+                        OnlineResults(
+                            state = state,
+                            handler = handler,
                         )
-                    },
-                )
+                    }
+
+                    OnlineSection.HISTORY -> HistoryList(
+                        entries = history,
+                        handler = handler,
+                    )
+
+                    OnlineSection.DOWNLOADS -> DownloadsList(records = downloads)
+                }
             }
             MiniPlayer()
         }

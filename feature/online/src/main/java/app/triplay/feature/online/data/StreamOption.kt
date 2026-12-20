@@ -6,6 +6,7 @@ internal data class StreamOption(
     val isHls: Boolean,
     val bitrate: Int,
     val height: Int,
+    val extension: String = "",
 )
 
 /** Best audio: the highest-bitrate direct stream, otherwise the first HLS stream. */

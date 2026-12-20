@@ -1,5 +1,6 @@
 package app.triplay.feature.online.ui
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -9,8 +10,11 @@ import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.playback.StreamHttp
 import app.triplay.feature.music.util.showMessage
 import app.triplay.feature.online.R
+import app.triplay.feature.online.data.OnlineDownloads
+import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.StreamOption
 import app.triplay.feature.online.data.StreamResolver
+import app.triplay.feature.online.model.DownloadRecord
 import app.triplay.feature.online.model.OnlineItem
 import app.triplay.feature.online.model.OnlineService
 import kotlinx.coroutines.CancellationException
@@ -36,6 +40,10 @@ internal suspend fun playOnlineAudio(context: Context, service: OnlineService, i
         artist = item.uploader,
         artworkUrl = item.thumbnailUrl,
     )
+    OnlineHistory.record(
+        item,
+        service,
+    )
 }
 
 /** Opens the item in the video player. */
@@ -50,29 +58,119 @@ internal suspend fun playOnlineVideo(context: Context, service: OnlineService, i
         )
     } ?: return
 
+    val started = openVideoPlayer(
+        context = context,
+        uri = Uri.parse(stream.url),
+        mimeType = if (stream.isHls) HLS_MIME_TYPE else VIDEO_MIME_TYPE,
+        title = item.title,
+        sendHeaders = true,
+    )
+    if (started) {
+        OnlineHistory.record(
+            item,
+            service,
+        )
+    }
+}
+
+/** Saves the item's audio or video to the device through the system download manager. */
+internal suspend fun downloadOnline(
+    context: Context,
+    service: OnlineService,
+    item: OnlineItem,
+    asVideo: Boolean,
+) {
+    val isTracked = OnlineDownloads.isTracked(
+        item.url,
+        asVideo,
+    )
+    if (isTracked) {
+        context.showMessage(R.string.online_download_exists)
+        return
+    }
+    val option = resolveStream(
+        context = context,
+        missingMessage = R.string.online_download_unavailable,
+    ) {
+        StreamResolver.resolveDownload(
+            service,
+            item.url,
+            asVideo,
+        )
+    } ?: return
+
+    val started = OnlineDownloads.enqueue(
+        context,
+        item,
+        option,
+        asVideo,
+    )
+    context.showMessage(
+        if (started) R.string.online_download_started else R.string.online_download_unavailable,
+    )
+}
+
+/** Plays a finished download in the matching player. */
+internal fun playDownload(context: Context, record: DownloadRecord) {
+    val manager = context.getSystemService(DownloadManager::class.java)
+    val uri = manager.getUriForDownloadedFile(record.downloadId)
+    if (uri == null) {
+        context.showMessage(R.string.online_download_missing)
+        return
+    }
+    if (record.isVideo) {
+        openVideoPlayer(
+            context = context,
+            uri = uri,
+            mimeType = VIDEO_MIME_TYPE,
+            title = record.title,
+            sendHeaders = false,
+        )
+    } else {
+        MusicController.playRemote(
+            url = uri.toString(),
+            isHls = false,
+            title = record.title,
+            artist = record.uploader,
+            artworkUrl = record.thumbnailUrl,
+        )
+    }
+}
+
+private fun openVideoPlayer(
+    context: Context,
+    uri: Uri,
+    mimeType: String,
+    title: String,
+    sendHeaders: Boolean,
+): Boolean {
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setClassName(
             context.packageName,
             PLAYER_ACTIVITY,
         )
         setDataAndType(
-            Uri.parse(stream.url),
-            if (stream.isHls) HLS_MIME_TYPE else VIDEO_MIME_TYPE,
+            uri,
+            mimeType,
         )
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         putExtra(
             "title",
-            item.title,
+            title,
         )
-        putExtra(
-            "headers",
-            arrayOf(
-                "User-Agent",
-                StreamHttp.USER_AGENT,
-            ),
-        )
+        if (sendHeaders) {
+            putExtra(
+                "headers",
+                arrayOf(
+                    "User-Agent",
+                    StreamHttp.USER_AGENT,
+                ),
+            )
+        }
     }
-    try {
+    return try {
         context.startActivity(intent)
+        true
     } catch (exception: ActivityNotFoundException) {
         Log.e(
             TAG,
@@ -80,6 +178,7 @@ internal suspend fun playOnlineVideo(context: Context, service: OnlineService, i
             exception,
         )
         context.showMessage(R.string.online_player_missing)
+        false
     }
 }
 

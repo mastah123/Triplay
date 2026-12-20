@@ -42,6 +42,26 @@ internal object StreamResolver {
             pickBestVideo(options)
         }
 
+    /** A direct (non-HLS) stream that can be saved to a file, or null if there is none. */
+    suspend fun resolveDownload(
+        service: OnlineService,
+        url: String,
+        isVideo: Boolean,
+    ): StreamOption? {
+        val option = if (isVideo) {
+            resolveVideo(
+                service,
+                url,
+            )
+        } else {
+            resolveAudio(
+                service,
+                url,
+            )
+        }
+        return option?.takeUnless { it.isHls }
+    }
+
     private fun loadInfo(service: OnlineService, url: String): StreamInfo {
         OnlineEngine.ensureInitialized()
         return StreamInfo.getInfo(
@@ -73,6 +93,7 @@ internal object StreamResolver {
             isHls = isHls,
             bitrate = bitrate,
             height = height,
+            extension = format?.suffix.orEmpty(),
         )
     }
 }

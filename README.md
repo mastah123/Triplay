@@ -2,11 +2,11 @@
 
 One Android app for your **videos**, your **music** and **online** streaming, in the spirit of all-in-one players like PLAYit. Free, open source, no ads, no accounts.
 
-![Version](https://img.shields.io/badge/version-0.4.1-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
+![Version](https://img.shields.io/badge/version-0.5.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
 
 ## Status
 
-Early development. Release 0.4.1 has three areas: **Videos**, **Music** and **Online**.
+Early development. Release 0.5.0 has three areas: **Videos**, **Music** and **Online**.
 
 | Release | Scope | State |
 |---|---|---|
@@ -15,14 +15,14 @@ Early development. Release 0.4.1 has three areas: **Videos**, **Music** and **On
 | 0.2.1 | Single universal APK builds | Done |
 | 0.3.0 | Music playlists, queue view and search | Done |
 | 0.4.0 | Online tab: search and play | Done |
-| 0.5.0 | Online watch history and downloads | Planned |
+| 0.5.0 | Online watch history and downloads | Done |
 | 0.6.0 | Mini player across tabs | Planned |
 
 ## Features
 
 **Music:** songs, albums and artists from your device, search, playlists, queue and play next, background playback with notification controls, now-playing bar and full player.
 
-**Online:** search YouTube, SoundCloud and Bandcamp; play as audio in the background player or as video (YouTube).
+**Online:** search YouTube, SoundCloud and Bandcamp; play as audio in the background player or as video (YouTube); watch history; downloads.
 
 **Videos (0.1.0):**
 

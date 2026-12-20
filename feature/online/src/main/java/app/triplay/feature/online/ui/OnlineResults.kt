@@ -23,15 +23,9 @@ import app.triplay.feature.online.R
 import app.triplay.feature.online.data.OnlineError
 import app.triplay.feature.online.data.OnlineSearchController
 import app.triplay.feature.online.data.SearchUiState
-import app.triplay.feature.online.model.OnlineItem
 
 @Composable
-internal fun OnlineResults(
-    state: SearchUiState,
-    resolvingUrl: String?,
-    onPlayAudio: (OnlineItem) -> Unit,
-    onPlayVideo: (OnlineItem) -> Unit,
-) {
+internal fun OnlineResults(state: SearchUiState, handler: OnlineActionHandler) {
     when {
         state.isLoading -> Box(
             modifier = Modifier.fillMaxSize(),
@@ -58,9 +52,11 @@ internal fun OnlineResults(
                 OnlineItemRow(
                     item = item,
                     service = state.service,
-                    isResolving = resolvingUrl == item.url,
-                    onPlayAudio = { onPlayAudio(item) },
-                    onPlayVideo = { onPlayVideo(item) },
+                    isResolving = handler.resolvingUrl == item.url,
+                    actions = handler.actionsFor(
+                        item,
+                        state.service,
+                    ),
                 )
             }
             if (state.nextPage != null || state.isLoadingMore || state.error != null) {
@@ -116,7 +112,7 @@ private fun ResultsFooter(state: SearchUiState) {
 }
 
 @Composable
-private fun StatusMessage(
+internal fun StatusMessage(
     @StringRes messageRes: Int,
     @StringRes actionRes: Int? = null,
     onAction: () -> Unit = {},

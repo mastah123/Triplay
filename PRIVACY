@@ -8,5 +8,9 @@ Bandcamp when you search or play something. Those services receive your search
 terms and your IP address, as with any web browser. Nothing is sent to anyone
 else, and search results are not stored.
 
+Your Online watch history and download list are stored only on this device;
+you can remove items or clear the history at any time. Downloaded files are
+saved in your device's Downloads folder (Triplay subfolder).
+
 Other network access happens only for features you start yourself, such as
 playing a video URL or connecting to your own network storage.

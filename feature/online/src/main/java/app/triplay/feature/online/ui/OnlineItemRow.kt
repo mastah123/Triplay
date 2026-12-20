@@ -33,11 +33,11 @@ internal fun OnlineItemRow(
     item: OnlineItem,
     service: OnlineService,
     isResolving: Boolean,
-    onPlayAudio: () -> Unit,
-    onPlayVideo: () -> Unit,
+    actions: ItemActions,
 ) {
+    val onClick = if (service.hasVideo) actions.onPlayVideo else actions.onPlayAudio
     ListItem(
-        modifier = Modifier.clickable(onClick = if (service.hasVideo) onPlayVideo else onPlayAudio),
+        modifier = Modifier.clickable(onClick = onClick),
         headlineContent = {
             Text(
                 text = item.title,
@@ -70,8 +70,7 @@ internal fun OnlineItemRow(
             } else {
                 ItemMenu(
                     hasVideo = service.hasVideo,
-                    onPlayAudio = onPlayAudio,
-                    onPlayVideo = onPlayVideo,
+                    actions = actions,
                 )
             }
         },
@@ -95,7 +94,7 @@ private fun subtitle(item: OnlineItem): String {
 }
 
 @Composable
-private fun ItemMenu(hasVideo: Boolean, onPlayAudio: () -> Unit, onPlayVideo: () -> Unit) {
+private fun ItemMenu(hasVideo: Boolean, actions: ItemActions) {
     var isExpanded by remember { mutableStateOf(value = false) }
     Box {
         IconButton(onClick = { isExpanded = true }) {
@@ -108,24 +107,57 @@ private fun ItemMenu(hasVideo: Boolean, onPlayAudio: () -> Unit, onPlayVideo: ()
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
         ) {
-            DropdownMenuItem(
-                text = { Text(text = stringResource(R.string.online_play_audio)) },
+            MenuEntry(
+                labelRes = R.string.online_play_audio,
                 onClick = {
                     isExpanded = false
-                    onPlayAudio()
+                    actions.onPlayAudio()
                 },
             )
             if (hasVideo) {
-                DropdownMenuItem(
-                    text = { Text(text = stringResource(R.string.online_play_video)) },
+                MenuEntry(
+                    labelRes = R.string.online_play_video,
                     onClick = {
                         isExpanded = false
-                        onPlayVideo()
+                        actions.onPlayVideo()
+                    },
+                )
+            }
+            MenuEntry(
+                labelRes = R.string.online_download_audio,
+                onClick = {
+                    isExpanded = false
+                    actions.onDownloadAudio()
+                },
+            )
+            if (hasVideo) {
+                MenuEntry(
+                    labelRes = R.string.online_download_video,
+                    onClick = {
+                        isExpanded = false
+                        actions.onDownloadVideo()
+                    },
+                )
+            }
+            actions.onRemove?.let { remove ->
+                MenuEntry(
+                    labelRes = R.string.online_remove_from_history,
+                    onClick = {
+                        isExpanded = false
+                        remove()
                     },
                 )
             }
         }
     }
+}
+
+@Composable
+private fun MenuEntry(labelRes: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text = stringResource(labelRes)) },
+        onClick = onClick,
+    )
 }
 
 private const val MILLIS_PER_SECOND = 1000L
