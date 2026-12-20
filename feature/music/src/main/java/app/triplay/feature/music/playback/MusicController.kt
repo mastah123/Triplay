@@ -2,6 +2,7 @@ package app.triplay.feature.music.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object MusicController {
 
     private const val TAG = "MusicController"
+    private const val HLS_MIME_TYPE = "application/x-mpegURL"
 
     private val stateInternal = MutableStateFlow(value = NowPlayingState())
     val state: StateFlow<NowPlayingState> = stateInternal.asStateFlow()
@@ -41,13 +43,22 @@ object MusicController {
     fun connect(context: Context) {
         if (controllerFuture != null) return
         val appContext = context.applicationContext
-        val sessionToken = SessionToken(
-            appContext,
-            ComponentName(
+        val sessionToken = try {
+            SessionToken(
                 appContext,
-                MusicPlaybackService::class.java,
-            ),
-        )
+                ComponentName(
+                    appContext,
+                    MusicPlaybackService::class.java,
+                ),
+            )
+        } catch (exception: IllegalArgumentException) {
+            Log.e(
+                TAG,
+                "Music service is not declared correctly",
+                exception,
+            )
+            return
+        }
         val future = MediaController.Builder(
             appContext,
             sessionToken,
@@ -69,6 +80,34 @@ object MusicController {
                 startIndex,
                 0L,
             )
+            player.prepare()
+            player.play()
+        }
+    }
+
+    /** Plays a single online stream (not part of the local library). */
+    fun playRemote(
+        url: String,
+        isHls: Boolean,
+        title: String,
+        artist: String,
+        artworkUrl: String?,
+    ) {
+        val builder = MediaItem.Builder()
+            .setMediaId(url)
+            .setUri(url)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(artist)
+                    .setArtworkUri(artworkUrl?.let(Uri::parse))
+                    .build(),
+            )
+        if (isHls) builder.setMimeType(HLS_MIME_TYPE)
+        val item = builder.build()
+        runWhenConnected { player ->
+            player.shuffleModeEnabled = false
+            player.setMediaItem(item)
             player.prepare()
             player.play()
         }

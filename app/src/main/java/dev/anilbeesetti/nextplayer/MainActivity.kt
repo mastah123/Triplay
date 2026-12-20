@@ -81,6 +81,7 @@ import dev.anilbeesetti.nextplayer.navigation.musicNavGraph
 import dev.anilbeesetti.nextplayer.navigation.navigationTransition
 import dev.anilbeesetti.nextplayer.navigation.navigationTransitionModifier
 import dev.anilbeesetti.nextplayer.navigation.networkNavGraph
+import dev.anilbeesetti.nextplayer.navigation.onlineNavGraph
 import dev.anilbeesetti.nextplayer.navigation.openPlaylist
 import dev.anilbeesetti.nextplayer.navigation.playlistNavGraph
 import dev.anilbeesetti.nextplayer.navigation.rememberTopLevelNavState
@@ -181,6 +182,7 @@ class MainActivity : FragmentActivity() {
                             backStack = mediaStack,
                         )
                         musicNavGraph()
+                        onlineNavGraph()
                         playlistNavGraph(
                             context = this@MainActivity,
                             backStack = playlistStack,

@@ -5,6 +5,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
+### Fixed
+- The Music tab (and Online audio) crashed right after granting audio access: the music playback service was missing the intent filter that Media3 needs to connect to it.
+- Gave the music session its own ID so it can never clash with the video player's session.
+- Connecting to the music service no longer crashes the app if it is misconfigured; the error is logged instead.
+
+## [0.4.0] - 2026-12-20
+
+### Added
+- Online tab: search YouTube, SoundCloud and Bandcamp (NewPipeExtractor v0.27.2), load more results, retry on errors.
+- Play online items as audio in the background music player, or as video in the video player (YouTube).
+- Now-playing bar and player sheet also shown on the Online tab.
+- Unit tests for choosing the best audio and video stream.
+
+### Changed
+- Bottom bar has six tabs; items are slightly narrower so they still fit next to the floating button.
+- Core library desugaring enabled (required by the extractor on Android 12 and older).
+- The music player identifies itself with a browser user agent for online streams.
+- Release builds keep the extractor's JavaScript engine and protobuf classes (R8 rules).
+
+### Notes
+- Online playback uses direct stream URLs without NewPipe's download throttling workarounds; YouTube audio and video may start slowly or stall.
+- Only the best direct (non-adaptive) video stream is used, so YouTube video is typically up to 720p.
+- Because of the extractor, Triplay should be distributed through GitHub or F-Droid, not the Play Store.
+
 ## [0.3.1] - 2026-12-20
 
 ### Fixed

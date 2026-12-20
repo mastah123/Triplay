@@ -97,6 +97,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import app.triplay.feature.music.navigation.MusicRoute
+import app.triplay.feature.online.navigation.OnlineRoute
 import dev.anilbeesetti.nextplayer.core.common.extensions.isTelevision
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabKey
@@ -129,6 +130,11 @@ enum class TopLevelDestination(
         MusicRoute,
         NextIcons.Audio,
         R.string.music,
+    ),
+    ONLINE(
+        OnlineRoute,
+        NextIcons.Online,
+        R.string.online,
     ),
     PLAYLISTS(
         PlaylistListRoute,
@@ -582,7 +588,7 @@ fun NavigationView(
                                     interactionSource = null,
                                 )
                                 .padding(
-                                    horizontal = 12.dp,
+                                    horizontal = 8.dp,
                                     vertical = 12.dp,
                                 ),
                             horizontalAlignment = Alignment.CenterHorizontally,

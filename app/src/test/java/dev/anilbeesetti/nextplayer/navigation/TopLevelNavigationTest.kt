@@ -17,6 +17,7 @@ class TopLevelNavigationTest {
             listOf(
                 TopLevelDestination.MEDIA,
                 TopLevelDestination.MUSIC,
+                TopLevelDestination.ONLINE,
                 TopLevelDestination.PLAYLISTS,
                 TopLevelDestination.NETWORK,
                 TopLevelDestination.MORE,

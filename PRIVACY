@@ -1,5 +1,12 @@
 Triplay Privacy
 
 Triplay keeps your data on your device. It has no accounts, analytics, ads or
-tracking. Network access is used only for features you start yourself, such as
+tracking, and no Triplay server.
+
+The Online tab connects directly from your phone to YouTube, SoundCloud or
+Bandcamp when you search or play something. Those services receive your search
+terms and your IP address, as with any web browser. Nothing is sent to anyone
+else, and search results are not stored.
+
+Other network access happens only for features you start yourself, such as
 playing a video URL or connecting to your own network storage.

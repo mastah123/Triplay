@@ -5,7 +5,10 @@ import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -19,7 +22,17 @@ class MusicPlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        val httpDataSourceFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent(StreamHttp.USER_AGENT)
+            .setAllowCrossProtocolRedirects(true)
+        val mediaSourceFactory = DefaultMediaSourceFactory(
+            DefaultDataSource.Factory(
+                this,
+                httpDataSourceFactory,
+            ),
+        )
         val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(mediaSourceFactory)
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -34,7 +47,7 @@ class MusicPlaybackService : MediaSessionService() {
         val sessionBuilder = MediaSession.Builder(
             this,
             player,
-        )
+        ).setId(SESSION_ID)
         createSessionActivity()?.let(sessionBuilder::setSessionActivity)
         mediaSession = sessionBuilder.build()
 
@@ -77,6 +90,7 @@ class MusicPlaybackService : MediaSessionService() {
     }
 
     private companion object {
+        const val SESSION_ID = "triplay_music"
         const val NOTIFICATION_ID = 2001
         const val NOTIFICATION_CHANNEL_ID = "triplay_music"
     }

@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,7 +22,6 @@ internal fun MusicLibraryContent() {
     val context = LocalContext.current
     val libraryState by MusicLibrary.state.collectAsStateWithLifecycle()
     val nowPlaying by MusicController.state.collectAsStateWithLifecycle()
-    var showNowPlaying by rememberSaveable { mutableStateOf(value = false) }
 
     LaunchedEffect(key1 = Unit) {
         MusicController.connect(context)
@@ -56,18 +52,6 @@ internal fun MusicLibraryContent() {
             }
         }
 
-        if (nowPlaying.hasMedia) {
-            NowPlayingBar(
-                state = nowPlaying,
-                onClick = { showNowPlaying = true },
-            )
-        }
-    }
-
-    if (showNowPlaying && nowPlaying.hasMedia) {
-        NowPlayingSheet(
-            state = nowPlaying,
-            onDismiss = { showNowPlaying = false },
-        )
+        MiniPlayer()
     }
 }

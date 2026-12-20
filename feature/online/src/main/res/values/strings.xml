@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_search_hint">Search online</string>
+    <string name="online_search_clear">Clear search</string>
+    <string name="online_start">Search YouTube, SoundCloud or Bandcamp to find something to play</string>
+    <string name="online_no_results">No results</string>
+    <string name="online_error_network">Couldn\'t reach the service. Check your connection and try again.</string>
+    <string name="online_error_blocked">The service blocked the request. Try again later.</string>
+    <string name="online_error_unknown">Something went wrong. Try again.</string>
+    <string name="online_retry">Retry</string>
+    <string name="online_load_more">Load more</string>
+    <string name="online_more">More options</string>
+    <string name="online_play_audio">Play audio</string>
+    <string name="online_play_video">Play video</string>
+    <string name="online_live">LIVE</string>
+    <string name="online_stream_failed">Couldn\'t get a playable stream</string>
+    <string name="online_no_video">No video stream available. Try playing audio instead.</string>
+    <string name="online_player_missing">The video player could not be opened</string>
+</resources>
