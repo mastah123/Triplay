@@ -22,6 +22,6 @@ internal fun List<Playlist>.withoutSong(playlistId: Long, songId: Long): List<Pl
     if (it.id == playlistId) it.copy(songIds = it.songIds - songId) else it
 }
 
-internal fun List<Playlist>.withoutPlaylist(playlistId: Long): List<Playlist> {
-    return filterNot { it.id == playlistId }
+internal fun List<Playlist>.withoutPlaylist(playlistId: Long): List<Playlist> = filterNot {
+    it.id == playlistId
 }

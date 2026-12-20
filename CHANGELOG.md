@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
+### Fixed
+- ktlint style violations in the music module (import order, class and function signatures, blank lines between `when` branches) that failed the CI lint step. No behaviour changes.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

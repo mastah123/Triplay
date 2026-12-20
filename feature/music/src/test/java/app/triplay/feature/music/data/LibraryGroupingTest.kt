@@ -103,15 +103,13 @@ class LibraryGroupingTest {
         albumId: Long = 1L,
         track: Int = 1,
         artist: String = "Artist",
-    ): Song {
-        return Song(
-            id = id,
-            title = "Song $id",
-            artist = artist,
-            album = "Album $albumId",
-            albumId = albumId,
-            durationMs = 1000L,
-            trackNumber = track,
-        )
-    }
+    ): Song = Song(
+        id = id,
+        title = "Song $id",
+        artist = artist,
+        album = "Album $albumId",
+        albumId = albumId,
+        durationMs = 1000L,
+        trackNumber = track,
+    )
 }

@@ -42,7 +42,9 @@ internal fun MusicLibraryContent() {
         Column(modifier = Modifier.weight(weight = 1f)) {
             when (val state = libraryState) {
                 LibraryState.Loading -> LoadingIndicator()
+
                 LibraryState.Failed -> CenteredMessage(messageRes = R.string.music_failed)
+
                 is LibraryState.Ready -> if (state.songs.isEmpty()) {
                     CenteredMessage(messageRes = R.string.music_empty)
                 } else {

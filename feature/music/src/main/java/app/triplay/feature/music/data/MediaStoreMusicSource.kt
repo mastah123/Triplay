@@ -55,7 +55,6 @@ internal object MediaStoreMusicSource {
         songs
     }
 
-    private fun String?.orFallback(fallback: String): String {
-        return if (isNullOrBlank() || this == MEDIASTORE_UNKNOWN) fallback else this
-    }
+    private fun String?.orFallback(fallback: String): String =
+        if (isNullOrBlank() || this == MEDIASTORE_UNKNOWN) fallback else this
 }

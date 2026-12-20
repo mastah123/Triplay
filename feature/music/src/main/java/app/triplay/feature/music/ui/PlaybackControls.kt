@@ -80,10 +80,8 @@ internal fun PlaybackControls(state: NowPlayingState) {
 }
 
 @Composable
-internal fun toggleColor(isActive: Boolean): Color {
-    return if (isActive) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+internal fun toggleColor(isActive: Boolean): Color = if (isActive) {
+    MaterialTheme.colorScheme.primary
+} else {
+    MaterialTheme.colorScheme.onSurfaceVariant
 }

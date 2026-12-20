@@ -67,15 +67,13 @@ class LibrarySearchTest {
         )
     }
 
-    private fun song(id: Long, title: String, artist: String): Song {
-        return Song(
-            id = id,
-            title = title,
-            artist = artist,
-            album = "Album",
-            albumId = 1L,
-            durationMs = 1000L,
-            trackNumber = 1,
-        )
-    }
+    private fun song(id: Long, title: String, artist: String): Song = Song(
+        id = id,
+        title = title,
+        artist = artist,
+        album = "Album",
+        albumId = 1L,
+        durationMs = 1000L,
+        trackNumber = 1,
+    )
 }

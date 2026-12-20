@@ -10,9 +10,6 @@ sealed interface LibraryState {
 
     data object Failed : LibraryState
 
-    data class Ready(
-        val songs: List<Song>,
-        val albums: List<Album>,
-        val artists: List<Artist>,
-    ) : LibraryState
+    data class Ready(val songs: List<Song>, val albums: List<Album>, val artists: List<Artist>) :
+        LibraryState
 }

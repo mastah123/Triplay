@@ -2,6 +2,7 @@ package app.triplay.feature.music.data
 
 import android.content.Context
 import app.triplay.feature.music.model.Playlist
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,7 +15,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** The user's music playlists. Changes apply immediately and are saved in the background. */
 object MusicPlaylists {
