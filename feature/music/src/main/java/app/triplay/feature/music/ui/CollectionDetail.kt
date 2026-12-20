@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import app.triplay.feature.music.R
 import app.triplay.feature.music.model.Song
 
-/** Songs of one album or artist, with a back button to the library lists. */
+/** Songs of one album, artist or playlist, with a back button to the library lists. */
 @Composable
 internal fun CollectionDetail(
     title: String,
@@ -26,6 +26,7 @@ internal fun CollectionDetail(
     songs: List<Song>,
     currentMediaId: String?,
     onBack: () -> Unit,
+    onRemoveSong: ((Song) -> Unit)? = null,
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -51,9 +52,14 @@ internal fun CollectionDetail(
                 )
             }
         }
-        SongList(
-            songs = songs,
-            currentMediaId = currentMediaId,
-        )
+        if (songs.isEmpty()) {
+            CenteredMessage(messageRes = R.string.music_playlist_empty)
+        } else {
+            SongList(
+                songs = songs,
+                currentMediaId = currentMediaId,
+                onRemoveSong = onRemoveSong,
+            )
+        }
     }
 }

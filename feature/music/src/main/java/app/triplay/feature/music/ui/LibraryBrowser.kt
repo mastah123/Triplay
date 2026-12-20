@@ -9,31 +9,46 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.R
 import app.triplay.feature.music.data.LibraryState
+import app.triplay.feature.music.data.MusicPlaylists
+import app.triplay.feature.music.data.searchAlbums
+import app.triplay.feature.music.data.searchArtists
+import app.triplay.feature.music.data.searchSongs
+
+private const val PLAYLISTS_TAB = 3
 
 private val tabTitles = listOf(
     R.string.music_tab_songs,
     R.string.music_tab_albums,
     R.string.music_tab_artists,
+    R.string.music_tab_playlists,
 )
 
 @Composable
 internal fun LibraryBrowser(library: LibraryState.Ready, currentMediaId: String?) {
+    val playlists by MusicPlaylists.state.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(value = 0) }
     var selectedAlbumId by rememberSaveable { mutableStateOf<Long?>(value = null) }
     var selectedArtist by rememberSaveable { mutableStateOf<String?>(value = null) }
+    var selectedPlaylistId by rememberSaveable { mutableStateOf<Long?>(value = null) }
+    var query by rememberSaveable { mutableStateOf(value = "") }
+    val songsById = remember(library.songs) { library.songs.associateBy { it.id } }
 
     val album = library.albums.firstOrNull { it.id == selectedAlbumId }
     val artist = library.artists.firstOrNull { it.name == selectedArtist }
+    val playlist = playlists.firstOrNull { it.id == selectedPlaylistId }
 
-    BackHandler(enabled = album != null || artist != null) {
+    BackHandler(enabled = album != null || artist != null || playlist != null) {
         selectedAlbumId = null
         selectedArtist = null
+        selectedPlaylistId = null
     }
 
     when {
@@ -57,6 +72,24 @@ internal fun LibraryBrowser(library: LibraryState.Ready, currentMediaId: String?
             onBack = { selectedArtist = null },
         )
 
+        playlist != null -> CollectionDetail(
+            title = playlist.name,
+            subtitle = pluralStringResource(
+                R.plurals.music_song_count,
+                playlist.songIds.size,
+                playlist.songIds.size,
+            ),
+            songs = playlist.songIds.mapNotNull { songsById[it] },
+            currentMediaId = currentMediaId,
+            onBack = { selectedPlaylistId = null },
+            onRemoveSong = { song ->
+                MusicPlaylists.removeSong(
+                    playlist.id,
+                    song.id,
+                )
+            },
+        )
+
         else -> Column {
             PrimaryTabRow(selectedTabIndex = selectedTab) {
                 tabTitles.forEachIndexed { index, titleRes ->
@@ -67,20 +100,61 @@ internal fun LibraryBrowser(library: LibraryState.Ready, currentMediaId: String?
                     )
                 }
             }
+            if (selectedTab != PLAYLISTS_TAB) {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                )
+            }
             when (selectedTab) {
-                0 -> SongList(
-                    songs = library.songs,
-                    currentMediaId = currentMediaId,
-                )
+                0 -> {
+                    val songs = searchSongs(
+                        library.songs,
+                        query,
+                    )
+                    if (songs.isEmpty()) {
+                        CenteredMessage(messageRes = R.string.music_no_results)
+                    } else {
+                        SongList(
+                            songs = songs,
+                            currentMediaId = currentMediaId,
+                        )
+                    }
+                }
 
-                1 -> AlbumList(
-                    albums = library.albums,
-                    onAlbumClick = { selectedAlbumId = it.id },
-                )
+                1 -> {
+                    val albums = searchAlbums(
+                        library.albums,
+                        query,
+                    )
+                    if (albums.isEmpty()) {
+                        CenteredMessage(messageRes = R.string.music_no_results)
+                    } else {
+                        AlbumList(
+                            albums = albums,
+                            onAlbumClick = { selectedAlbumId = it.id },
+                        )
+                    }
+                }
 
-                else -> ArtistList(
-                    artists = library.artists,
-                    onArtistClick = { selectedArtist = it.name },
+                2 -> {
+                    val artists = searchArtists(
+                        library.artists,
+                        query,
+                    )
+                    if (artists.isEmpty()) {
+                        CenteredMessage(messageRes = R.string.music_no_results)
+                    } else {
+                        ArtistList(
+                            artists = artists,
+                            onArtistClick = { selectedArtist = it.name },
+                        )
+                    }
+                }
+
+                else -> PlaylistList(
+                    playlists = playlists,
+                    onPlaylistClick = { selectedPlaylistId = it.id },
                 )
             }
         }

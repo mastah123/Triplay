@@ -58,25 +58,28 @@ jobs:
         if: env.SIGNING_KEYSTORE_PATH != ''
         run: ./gradlew assembleRelease
 
-      - name: Upload debug APKs
+      - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: triplay-debug-apks
+          name: triplay-debug-apk
+          retention-days: 7
           path: app/build/outputs/apk/debug/*.apk
 
-      - name: Upload signed release APKs
+      - name: Upload signed release APK
         if: env.SIGNING_KEYSTORE_PATH != ''
         uses: actions/upload-artifact@v7
         with:
-          name: triplay-release-apks
+          name: triplay-release-apk
+          retention-days: 7
           path: app/build/outputs/apk/release/*.apk
 
       - name: Lint (ktlint)
         run: ./gradlew ktlintCheck
 
       - name: Upload build reports
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: build-reports
+          retention-days: 3
           path: '**/build/reports'

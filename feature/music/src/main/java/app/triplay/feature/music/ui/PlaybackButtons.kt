@@ -33,6 +33,7 @@ internal fun PlaybackButtons(songs: List<Song>) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Button(
+            enabled = songs.isNotEmpty(),
             onClick = {
                 MusicController.playSongs(
                     songs = songs,
@@ -48,6 +49,7 @@ internal fun PlaybackButtons(songs: List<Song>) {
             Text(text = stringResource(R.string.music_play_all))
         }
         FilledTonalButton(
+            enabled = songs.isNotEmpty(),
             onClick = {
                 MusicController.playSongs(
                     songs = songs,

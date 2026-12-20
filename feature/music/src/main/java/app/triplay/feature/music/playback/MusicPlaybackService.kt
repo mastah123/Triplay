@@ -31,7 +31,10 @@ class MusicPlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
 
-        val sessionBuilder = MediaSession.Builder(this, player)
+        val sessionBuilder = MediaSession.Builder(
+            this,
+            player,
+        )
         createSessionActivity()?.let(sessionBuilder::setSessionActivity)
         mediaSession = sessionBuilder.build()
 

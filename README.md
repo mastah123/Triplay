@@ -2,24 +2,25 @@
 
 One Android app for your **videos**, your **music** and **online** streaming, in the spirit of all-in-one players like PLAYit. Free, open source, no ads, no accounts.
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
+![Version](https://img.shields.io/badge/version-0.3.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
 
 ## Status
 
-Early development. Release 0.2.0 adds the **Music** tab next to **Videos**. Online arrives in a later release.
+Early development. Release 0.3.0 includes the **Music** tab next to **Videos**. Online arrives in a later release.
 
 | Release | Scope | State |
 |---|---|---|
 | 0.1.0 | Project shell, Videos, CI and signing | Done |
 | 0.2.0 | Music tab: songs, albums, artists, background playback | Done |
-| 0.2.1 | Music playlists, queue view and search | Planned |
-| 0.3.0 | Online tab: search and play | Planned |
-| 0.4.0 | Online watch history and downloads | Planned |
-| 0.5.0 | Mini player across tabs | Planned |
+| 0.2.1 | Single universal APK builds | Done |
+| 0.3.0 | Music playlists, queue view and search | Done |
+| 0.4.0 | Online tab: search and play | Planned |
+| 0.5.0 | Online watch history and downloads | Planned |
+| 0.6.0 | Mini player across tabs | Planned |
 
 ## Features
 
-**Music (0.2.0):** songs, albums and artists from your device, play and shuffle, background playback with notification controls, now-playing bar and full player.
+**Music:** songs, albums and artists from your device, search, playlists, queue and play next, background playback with notification controls, now-playing bar and full player.
 
 **Videos (0.1.0):**
 

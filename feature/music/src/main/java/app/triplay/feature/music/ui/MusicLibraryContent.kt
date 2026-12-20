@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.R
 import app.triplay.feature.music.data.LibraryState
 import app.triplay.feature.music.data.MusicLibrary
+import app.triplay.feature.music.data.MusicPlaylists
 import app.triplay.feature.music.playback.MusicController
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 
@@ -28,6 +29,7 @@ internal fun MusicLibraryContent() {
 
     LaunchedEffect(key1 = Unit) {
         MusicController.connect(context)
+        MusicPlaylists.load(context)
         MusicLibrary.refresh(context)
     }
 

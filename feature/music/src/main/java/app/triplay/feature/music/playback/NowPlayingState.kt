@@ -9,6 +9,7 @@ data class NowPlayingState(
     val artworkUri: String? = null,
     val isPlaying: Boolean = false,
     val durationMs: Long = 0L,
+    val currentIndex: Int = 0,
     val shuffleEnabled: Boolean = false,
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
 ) {

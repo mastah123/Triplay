@@ -24,6 +24,9 @@ object MusicController {
     private val stateInternal = MutableStateFlow(value = NowPlayingState())
     val state: StateFlow<NowPlayingState> = stateInternal.asStateFlow()
 
+    private val queueInternal = MutableStateFlow<List<QueueItem>>(value = emptyList())
+    val queue: StateFlow<List<QueueItem>> = queueInternal.asStateFlow()
+
     private val pendingActions = mutableListOf<(MediaController) -> Unit>()
     private var controller: MediaController? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -31,6 +34,7 @@ object MusicController {
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             publishState(player)
+            if (events.contains(Player.EVENT_TIMELINE_CHANGED)) publishQueue(player)
         }
     }
 
@@ -70,6 +74,21 @@ object MusicController {
         }
     }
 
+    fun playNext(song: Song) = enqueue(
+        song = song,
+        atEnd = false,
+    )
+
+    fun addToQueue(song: Song) = enqueue(
+        song = song,
+        atEnd = true,
+    )
+
+    fun skipToQueueItem(index: Int) = runWhenConnected { player ->
+        player.seekToDefaultPosition(index)
+        player.play()
+    }
+
     fun togglePlayPause() = runWhenConnected { player ->
         val isEnded = player.playbackState == Player.STATE_ENDED
         if (player.playWhenReady && !isEnded) {
@@ -98,6 +117,24 @@ object MusicController {
 
     fun currentPositionMs(): Long = controller?.currentPosition ?: 0L
 
+    private fun enqueue(song: Song, atEnd: Boolean) {
+        val item = toMediaItem(song)
+        runWhenConnected { player ->
+            if (player.mediaItemCount == 0) {
+                player.setMediaItem(item)
+                player.prepare()
+                player.play()
+            } else if (atEnd) {
+                player.addMediaItem(item)
+            } else {
+                player.addMediaItem(
+                    player.currentMediaItemIndex + 1,
+                    item,
+                )
+            }
+        }
+    }
+
     private fun runWhenConnected(action: (MediaController) -> Unit) {
         val readyController = controller
         if (readyController != null) {
@@ -123,6 +160,7 @@ object MusicController {
         controller = readyController
         readyController.addListener(playerListener)
         publishState(readyController)
+        publishQueue(readyController)
         pendingActions.forEach { action -> action(readyController) }
         pendingActions.clear()
     }
@@ -136,9 +174,21 @@ object MusicController {
             artworkUri = item?.mediaMetadata?.artworkUri?.toString(),
             isPlaying = player.isPlaying,
             durationMs = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L,
+            currentIndex = player.currentMediaItemIndex,
             shuffleEnabled = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
         )
+    }
+
+    private fun publishQueue(player: Player) {
+        queueInternal.value = List(player.mediaItemCount) { index ->
+            val item = player.getMediaItemAt(index)
+            QueueItem(
+                mediaId = item.mediaId,
+                title = item.mediaMetadata.title?.toString().orEmpty(),
+                artist = item.mediaMetadata.artist?.toString().orEmpty(),
+            )
+        }
     }
 
     private fun toMediaItem(song: Song): MediaItem = MediaItem.Builder()

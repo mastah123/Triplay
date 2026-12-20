@@ -5,6 +5,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+### Added
+- Search in the Songs, Albums and Artists tabs (title, artist and album, ignoring case); Play and Shuffle apply to the search results.
+- Playlists tab: create and delete playlists, open a playlist, play or shuffle it, and remove songs from it. Playlists are saved on the device.
+- Per-song menu: Play next, Add to queue, Add to playlist (with a New playlist option).
+- Queue view in the player sheet; tap a song to jump to it.
+- Unit tests for search, playlist operations and playlist saving.
+
+### Notes
+- Adding to the queue while nothing is playing starts playback.
+- Playlist renaming, reordering and playlist search are not included yet.
+
+## [0.2.1] - 2026-12-19
+
+### Changed
+- Builds now produce a single universal APK per build type instead of one APK per CPU architecture plus a universal one, cutting build time and artifact size.
+- CI artifacts are kept for 7 days; build reports are uploaded only when a build fails.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
