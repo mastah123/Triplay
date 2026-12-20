@@ -19,6 +19,7 @@
     <string name="online_tab_search">Search</string>
     <string name="online_tab_history">History</string>
     <string name="online_tab_downloads">Downloads</string>
+    <string name="online_tab_network">Network</string>
     <string name="online_history_empty">Things you play from the Online tab will show up here</string>
     <string name="online_history_clear">Clear history</string>
     <string name="online_history_clear_message">Remove everything from your watch history? Downloads are not affected.</string>

@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.ui.MiniPlayer
@@ -31,7 +33,7 @@ import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPaddi
 import kotlinx.coroutines.launch
 
 @Composable
-fun OnlineScreen() {
+fun OnlineScreen(networkContent: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by OnlineSearchController.state.collectAsStateWithLifecycle()
@@ -129,6 +131,12 @@ fun OnlineScreen() {
                     )
 
                     OnlineSection.DOWNLOADS -> DownloadsList(records = downloads)
+
+                    OnlineSection.NETWORK -> CompositionLocalProvider(
+                        LocalNavigationBottomPadding provides 0.dp,
+                    ) {
+                        networkContent()
+                    }
                 }
             }
             MiniPlayer()

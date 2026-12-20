@@ -82,8 +82,6 @@ import dev.anilbeesetti.nextplayer.navigation.navigationTransition
 import dev.anilbeesetti.nextplayer.navigation.navigationTransitionModifier
 import dev.anilbeesetti.nextplayer.navigation.networkNavGraph
 import dev.anilbeesetti.nextplayer.navigation.onlineNavGraph
-import dev.anilbeesetti.nextplayer.navigation.openPlaylist
-import dev.anilbeesetti.nextplayer.navigation.playlistNavGraph
 import dev.anilbeesetti.nextplayer.navigation.rememberTopLevelNavState
 import dev.anilbeesetti.nextplayer.navigation.settingsNavGraph
 import org.koin.android.ext.android.inject
@@ -97,21 +95,16 @@ class MainActivity : FragmentActivity() {
 
     private val viewModel: MainViewModel by viewModel()
 
-    private var pendingPlaylistId by mutableStateOf<Long?>(value = null)
     private var darkSystemBars = false
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingPlaylistId = PlaylistShortcut.playlistId(intent = intent)
     }
 
     @OptIn(ExperimentalPermissionsApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) {
-            pendingPlaylistId = PlaylistShortcut.playlistId(intent = intent)
-        }
         systemService.initialize(activity = this@MainActivity)
         mediaOperationsService.initialize(activity = this@MainActivity)
 
@@ -160,20 +153,8 @@ class MainActivity : FragmentActivity() {
                 ) {
                     val navState = rememberTopLevelNavState()
 
-                    LaunchedEffect(key1 = pendingPlaylistId) {
-                        pendingPlaylistId?.let { playlistId ->
-                            navState.openPlaylist(playlistId = playlistId)
-                            pendingPlaylistId = null
-                        }
-                    }
-
                     val mediaStack = navState.backStacks.getValue(TopLevelDestination.MEDIA.route)
-                    val playlistStack = navState.backStacks.getValue(
-                        TopLevelDestination.PLAYLISTS.route,
-                    )
-                    val networkStack = navState.backStacks.getValue(
-                        TopLevelDestination.NETWORK.route,
-                    )
+                    val onlineStack = navState.backStacks.getValue(TopLevelDestination.ONLINE.route)
                     val moreStack = navState.backStacks.getValue(TopLevelDestination.MORE.route)
 
                     val provider = entryProvider {
@@ -182,14 +163,13 @@ class MainActivity : FragmentActivity() {
                             backStack = mediaStack,
                         )
                         musicNavGraph()
-                        onlineNavGraph()
-                        playlistNavGraph(
+                        onlineNavGraph(
                             context = this@MainActivity,
-                            backStack = playlistStack,
+                            backStack = onlineStack,
                         )
                         networkNavGraph(
                             context = this@MainActivity,
-                            backStack = networkStack,
+                            backStack = onlineStack,
                         )
                         moreNavGraph(
                             context = this@MainActivity,

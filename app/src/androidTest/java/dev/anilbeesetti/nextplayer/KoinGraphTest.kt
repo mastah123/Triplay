@@ -146,7 +146,6 @@ class KoinGraphTest {
                         addConnection = {},
                         editConnection = {},
                         openConnection = {},
-                        openSettings = {},
                         openStream = {},
                     ),
                 )
@@ -255,7 +254,6 @@ class KoinGraphTest {
                     playVideo = {},
                     playVideos = {},
                     openFolder = {},
-                    openSettings = {},
                     openSearch = {},
                     openVault = {},
                 )

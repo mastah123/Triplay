@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -56,11 +55,9 @@ import dev.anilbeesetti.nextplayer.core.model.Video
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.base.DataState
 import dev.anilbeesetti.nextplayer.core.ui.components.BindTopLevelBottomBarVisible
-import dev.anilbeesetti.nextplayer.core.ui.components.BindTopLevelFab
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.TextIconToggleButton
-import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabKey
 import dev.anilbeesetti.nextplayer.core.ui.components.rememberRestorableFocusState
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusRing
 import dev.anilbeesetti.nextplayer.core.ui.composables.PermissionMissingView
@@ -155,14 +152,6 @@ internal fun MediaPickerScreenContent(
             state.folderName != null || !selectionManager.isInSelectionMode,
     )
 
-    if (state.folderName == null) {
-        BindTopLevelFab(
-            key = TopLevelFabKey.MEDIA,
-            icon = NextIcons.Play,
-            onClick = onFabClick,
-        )
-    }
-
     MediaSelectionScaffold(
         state = state,
         mediaHolder = mediaHolder,
@@ -210,15 +199,6 @@ internal fun MediaPickerScreenContent(
                         Icon(
                             imageVector = NextIcons.DashBoard,
                             contentDescription = stringResource(id = R.string.menu),
-                        )
-                    }
-                    IconButton(
-                        onClick = { onAction(MediaPickerAction.OnSettingsClick) },
-                        modifier = topBarDownModifier.tvFocusRing(isTv = isTv),
-                    ) {
-                        Icon(
-                            imageVector = NextIcons.Settings,
-                            contentDescription = stringResource(id = R.string.settings),
                         )
                     }
                 },

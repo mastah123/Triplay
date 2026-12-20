@@ -39,7 +39,6 @@ fun EntryProviderScope<NavKey>.searchEntry(
             playVideo = onPlayVideo,
             playVideos = onPlayVideos,
             openFolder = onFolderClick,
-            openSettings = {},
             openSearch = {},
             openVault = {},
         )

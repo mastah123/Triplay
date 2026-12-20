@@ -6,6 +6,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -22,9 +23,6 @@ import dev.anilbeesetti.nextplayer.feature.network.screens.list.NetworkViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-@Serializable
-object NetworkRoute : NavKey
 
 @Serializable
 data class AddConnectionRoute(val connectionId: Long? = null) : NavKey
@@ -45,27 +43,28 @@ fun NavBackStack<NavKey>.navigateToNetworkBrowse(connectionId: Long, path: Strin
     )
 }
 
-fun EntryProviderScope<NavKey>.networkEntry(
+/** The server list and Network Stream box, shown inside the Online tab. */
+@Composable
+fun NetworkSection(
     onAddConnection: () -> Unit,
     onEditConnection: (connectionId: Long) -> Unit,
     onOpenConnection: (connectionId: Long) -> Unit,
-    onSettingsClick: () -> Unit,
     onOpenStream: (Uri) -> Unit,
 ) {
-    entry<NetworkRoute> {
-        val output = NetworkViewModel.Output(
-            addConnection = onAddConnection,
-            editConnection = onEditConnection,
-            openConnection = onOpenConnection,
-            openSettings = onSettingsClick,
-            openStream = onOpenStream,
-        )
-        val viewModel = koinViewModel<NetworkViewModel>(
-            parameters = { parametersOf(output) },
-        )
-        SideEffect { viewModel.output = output }
-        NetworkScreen(viewModel = viewModel)
-    }
+    val output = NetworkViewModel.Output(
+        addConnection = onAddConnection,
+        editConnection = onEditConnection,
+        openConnection = onOpenConnection,
+        openStream = onOpenStream,
+    )
+    val viewModel = koinViewModel<NetworkViewModel>(
+        parameters = { parametersOf(output) },
+    )
+    SideEffect { viewModel.output = output }
+    NetworkScreen(
+        viewModel = viewModel,
+        showTopBar = false,
+    )
 }
 
 fun EntryProviderScope<NavKey>.addConnectionEntry(onNavigateUp: () -> Unit) {

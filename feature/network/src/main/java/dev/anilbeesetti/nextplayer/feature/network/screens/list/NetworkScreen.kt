@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.surfaceColorAtElevation
@@ -55,24 +57,28 @@ import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabKey
 import dev.anilbeesetti.nextplayer.core.ui.components.thenIf
-import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusRing
 import dev.anilbeesetti.nextplayer.core.ui.components.tvListFocus
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.core.ui.extensions.copy
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 
 @Composable
-fun NetworkScreen(viewModel: NetworkViewModel) {
+fun NetworkScreen(viewModel: NetworkViewModel, showTopBar: Boolean = true) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     NetworkScreenContent(
         state = state,
         onAction = viewModel::onAction,
+        showTopBar = showTopBar,
     )
 }
 
 @Composable
-internal fun NetworkScreenContent(state: NetworkUiState, onAction: (NetworkAction) -> Unit) {
+internal fun NetworkScreenContent(
+    state: NetworkUiState,
+    onAction: (NetworkAction) -> Unit,
+    showTopBar: Boolean = true,
+) {
     var connectionToDelete by remember { mutableStateOf<NetworkConnection?>(value = null) }
     var streamUrl by rememberSaveable { mutableStateOf(value = "") }
     val trimmedStreamUrl = streamUrl.trim()
@@ -89,23 +95,17 @@ internal fun NetworkScreenContent(state: NetworkUiState, onAction: (NetworkActio
 
     Scaffold(
         topBar = {
-            NextTopAppBar(
-                title = stringResource(R.string.network),
-                fontWeight = FontWeight.Bold,
-                actions = {
-                    IconButton(
-                        onClick = {
-                            onAction(NetworkAction.OpenSettings)
-                        },
-                        modifier = Modifier.tvFocusRing(),
-                    ) {
-                        Icon(
-                            imageVector = NextIcons.Settings,
-                            contentDescription = stringResource(R.string.settings),
-                        )
-                    }
-                },
-            )
+            if (showTopBar) {
+                NextTopAppBar(
+                    title = stringResource(R.string.network),
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        },
+        contentWindowInsets = if (showTopBar) {
+            ScaffoldDefaults.contentWindowInsets
+        } else {
+            WindowInsets()
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) { scaffoldPadding ->

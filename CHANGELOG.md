@@ -5,6 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
+### Changed
+- The bottom bar now has four tabs: Videos, Music, Online and More, so the items are roomy again.
+- Network (servers and Network Stream) moved into the Online tab as a fourth section next to Search, History and Downloads. The add-connection button appears there.
+- Settings now opens only from More, with its own button next to Trash.
+
+### Removed
+- Playlists tab (video playlists), including its home-screen shortcut handling.
+- The Play button on the Videos tab (the Play button inside a folder stays).
+- The Settings icon from the Videos and Network screens, and the Settings button in More's corner.
+- Unused code and tests for the removed items.
+
+### Notes
+- Saved video playlists are not deleted; they are just no longer reachable.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added

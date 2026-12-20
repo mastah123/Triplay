@@ -7,4 +7,5 @@ internal enum class OnlineSection(@StringRes val titleRes: Int) {
     SEARCH(R.string.online_tab_search),
     HISTORY(R.string.online_tab_history),
     DOWNLOADS(R.string.online_tab_downloads),
+    NETWORK(R.string.online_tab_network),
 }
