@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-20
+
+### Fixed
+- A unit test still expected the Play button on the Videos root screen, which was removed in 0.6.0. The test was removed; the Play button inside a folder is still tested.
+
 ## [0.7.1] - 2026-12-20
 
 ### Fixed
