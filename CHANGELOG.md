@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-21
+
+### Fixed
+- A code style violation in the music player controller (a call with two arguments on one line) that failed the CI lint step. No behaviour changes.
+
 ## [0.8.0] - 2026-12-20
 
 ### Added

@@ -51,7 +51,10 @@ object MusicController {
         override fun onEvents(player: Player, events: Player.Events) {
             publishState(player)
             if (events.contains(Player.EVENT_TIMELINE_CHANGED)) publishQueue(player)
-            trackLastPlayed(player, events)
+            trackLastPlayed(
+                player,
+                events,
+            )
         }
     }
 
