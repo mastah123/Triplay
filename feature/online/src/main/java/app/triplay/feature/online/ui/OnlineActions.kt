@@ -15,7 +15,7 @@ internal data class ItemActions(
 /** Shared play and download handlers for every list in the Online tab. */
 internal class OnlineActionHandler(
     val resolvingUrl: String?,
-    private val onPlay: (OnlineItem, OnlineService, Boolean) -> Unit,
+    private val onPlay: (OnlineItem, OnlineService, Boolean, List<OnlineItem>) -> Unit,
     private val onDownload: (OnlineItem, OnlineService, Boolean) -> Unit,
 ) {
     fun actionsFor(item: OnlineItem, service: OnlineService, onRemove: (() -> Unit)? = null) =

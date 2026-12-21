@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-21
+
+### Added
+- Auto next in Online: when an online song (played as audio) ends, the next item in the list you started it from plays, whether that was search results or watch history. Items that cannot be played are skipped, and it stops at the end of the list.
+- A switch for it in Settings > Music player ("Auto next in Online", on by default). "Reset all settings" turns it back on.
+- Unit test for choosing the next item.
+
+### Notes
+- Auto next works for audio only. Videos open in the video player and do not continue on their own.
+- Live streams are skipped, since they never end.
+- The list is the one you played from at that moment; results loaded afterwards with "Load more" are not included.
+
 ## [0.8.1] - 2026-12-21
 
 ### Fixed

@@ -92,6 +92,18 @@ fun MusicPreferencesScreen(onNavigateUp: () -> Unit) {
                             !state.skipSilence,
                         )
                     },
+                )
+                PreferenceSwitch(
+                    title = stringResource(id = R.string.auto_next_online),
+                    description = stringResource(id = R.string.auto_next_online_desc),
+                    icon = NextIcons.Playlist,
+                    isChecked = state.autoNextOnline,
+                    onClick = {
+                        MusicSettings.setAutoNextOnline(
+                            context,
+                            !state.autoNextOnline,
+                        )
+                    },
                     isLastItem = true,
                 )
             }

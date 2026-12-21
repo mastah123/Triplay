@@ -22,8 +22,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -40,6 +43,9 @@ object MusicController {
     private val queueInternal = MutableStateFlow<List<QueueItem>>(value = emptyList())
     val queue: StateFlow<List<QueueItem>> = queueInternal.asStateFlow()
 
+    private val endedInternal = MutableSharedFlow<PlaybackEnded>(extraBufferCapacity = 1)
+    val ended: SharedFlow<PlaybackEnded> = endedInternal.asSharedFlow()
+
     private val pendingActions = mutableListOf<(MediaController) -> Unit>()
     private var controller: MediaController? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -55,6 +61,7 @@ object MusicController {
                 player,
                 events,
             )
+            if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)) publishEnded(player)
         }
     }
 
@@ -299,6 +306,17 @@ object MusicController {
             player.prepare()
             player.play()
         }
+    }
+
+    private fun publishEnded(player: Player) {
+        if (player.playbackState != Player.STATE_ENDED) return
+        val item = player.currentMediaItem ?: return
+        endedInternal.tryEmit(
+            PlaybackEnded(
+                mediaId = item.mediaId,
+                onlineUrl = item.mediaMetadata.extras?.getString(MusicItemExtras.ONLINE_URL),
+            ),
+        )
     }
 
     private fun trackLastPlayed(player: Player, events: Player.Events) {

@@ -61,7 +61,7 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
 
     val handler = OnlineActionHandler(
         resolvingUrl = resolvingUrl,
-        onPlay = { item, service, asVideo ->
+        onPlay = { item, service, asVideo, siblings ->
             launchResolving(item) {
                 if (asVideo) {
                     playOnlineVideo(
@@ -71,9 +71,10 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
                     )
                 } else {
                     playOnlineAudio(
-                        context,
-                        service,
-                        item,
+                        context = context,
+                        service = service,
+                        item = item,
+                        siblings = siblings,
                     )
                 }
             }

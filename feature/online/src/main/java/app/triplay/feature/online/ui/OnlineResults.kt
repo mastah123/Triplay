@@ -56,6 +56,7 @@ internal fun OnlineResults(state: SearchUiState, handler: OnlineActionHandler) {
                     actions = handler.actionsFor(
                         item,
                         state.service,
+                        state.items,
                     ),
                 )
             }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class MusicSettingsState(
     val pauseOnHeadsetDisconnect: Boolean = true,
     val skipSilence: Boolean = false,
+    val autoNextOnline: Boolean = true,
 )
 
 /** Settings of the music player, kept in the app's private storage. */
@@ -17,6 +18,7 @@ object MusicSettings {
     private const val PREFS_NAME = "music_settings"
     private const val KEY_PAUSE_ON_HEADSET = "pause_on_headset_disconnect"
     private const val KEY_SKIP_SILENCE = "skip_silence"
+    private const val KEY_AUTO_NEXT_ONLINE = "auto_next_online"
 
     private val stateInternal = MutableStateFlow(value = MusicSettingsState())
     val state: StateFlow<MusicSettingsState> = stateInternal.asStateFlow()
@@ -40,6 +42,10 @@ object MusicSettings {
                 KEY_SKIP_SILENCE,
                 false,
             ),
+            autoNextOnline = saved.getBoolean(
+                KEY_AUTO_NEXT_ONLINE,
+                true,
+            ),
         )
     }
 
@@ -49,6 +55,10 @@ object MusicSettings {
 
     fun setSkipSilence(context: Context, enabled: Boolean) {
         update(context) { it.copy(skipSilence = enabled) }
+    }
+
+    fun setAutoNextOnline(context: Context, enabled: Boolean) {
+        update(context) { it.copy(autoNextOnline = enabled) }
     }
 
     fun reset(context: Context) {
@@ -67,6 +77,10 @@ object MusicSettings {
             ?.putBoolean(
                 KEY_SKIP_SILENCE,
                 updated.skipSilence,
+            )
+            ?.putBoolean(
+                KEY_AUTO_NEXT_ONLINE,
+                updated.autoNextOnline,
             )
             ?.apply()
     }

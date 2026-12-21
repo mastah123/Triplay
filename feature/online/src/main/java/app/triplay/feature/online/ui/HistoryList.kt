@@ -23,6 +23,7 @@ import app.triplay.feature.online.model.HistoryEntry
 @Composable
 internal fun HistoryList(entries: List<HistoryEntry>, handler: OnlineActionHandler) {
     var showClearDialog by remember { mutableStateOf(value = false) }
+    val siblings = remember(entries) { entries.map { it.toOnlineItem() } }
 
     if (entries.isEmpty()) {
         StatusMessage(messageRes = R.string.online_history_empty)
@@ -53,6 +54,7 @@ internal fun HistoryList(entries: List<HistoryEntry>, handler: OnlineActionHandl
                 actions = handler.actionsFor(
                     item = entry.toOnlineItem(),
                     service = entry.service,
+                    siblings = siblings,
                     onRemove = { OnlineHistory.remove(entry.url) },
                 ),
             )

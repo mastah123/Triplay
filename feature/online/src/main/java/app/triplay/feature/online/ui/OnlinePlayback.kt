@@ -31,6 +31,7 @@ internal suspend fun playOnlineAudio(
     service: OnlineService,
     item: OnlineItem,
     startPositionMs: Long = 0L,
+    siblings: List<OnlineItem> = emptyList(),
 ) {
     val stream = resolveStream(context) {
         StreamResolver.resolveAudio(
@@ -39,6 +40,27 @@ internal suspend fun playOnlineAudio(
         )
     }
         ?: return
+    startAudioStream(
+        item = item,
+        service = service,
+        stream = stream,
+        startPositionMs = startPositionMs,
+    )
+    OnlineAutoNext.remember(
+        context = context,
+        service = service,
+        siblings = siblings,
+        item = item,
+    )
+}
+
+/** Hands a resolved audio stream to the music player and notes it in the history. */
+internal fun startAudioStream(
+    item: OnlineItem,
+    service: OnlineService,
+    stream: StreamOption,
+    startPositionMs: Long,
+) {
     MusicController.playRemote(
         url = stream.url,
         isHls = stream.isHls,
