@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-20
+
+### Fixed
+- Build failure: the "Skip silence" text was defined twice in the shared strings. The existing one is used now.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added

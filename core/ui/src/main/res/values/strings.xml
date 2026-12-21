@@ -615,7 +615,6 @@
     <string name="video_player_description">Playback, gestures, audio, subtitles and library</string>
     <string name="music_player">Music player</string>
     <string name="music_player_description">Headphones and silence</string>
-    <string name="skip_silence">Skip silence</string>
     <string name="skip_silence_desc">Jump over silent parts in songs and podcasts</string>
     <string name="about_credits">Triplay is free software under the GNU General Public License v3.0. Videos are built on NextPlayer by Anil Beesetti, and Online uses NewPipeExtractor by the NewPipe team.</string>
 </resources>
