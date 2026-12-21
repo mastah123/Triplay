@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.playback.MusicController
-import app.triplay.feature.music.ui.MiniPlayer
 import app.triplay.feature.online.data.OnlineDownloads
 import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.OnlineSearchController
@@ -139,7 +138,6 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
                     }
                 }
             }
-            MiniPlayer()
         }
     }
 }

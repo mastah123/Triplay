@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import app.triplay.feature.music.lastplayed.LastPlayed
 import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.playback.StreamHttp
 import app.triplay.feature.music.util.showMessage
@@ -25,7 +26,12 @@ private const val HLS_MIME_TYPE = "application/x-mpegURL"
 private const val VIDEO_MIME_TYPE = "video/*"
 
 /** Plays the item's sound in the background music player. */
-internal suspend fun playOnlineAudio(context: Context, service: OnlineService, item: OnlineItem) {
+internal suspend fun playOnlineAudio(
+    context: Context,
+    service: OnlineService,
+    item: OnlineItem,
+    startPositionMs: Long = 0L,
+) {
     val stream = resolveStream(context) {
         StreamResolver.resolveAudio(
             service,
@@ -39,6 +45,9 @@ internal suspend fun playOnlineAudio(context: Context, service: OnlineService, i
         title = item.title,
         artist = item.uploader,
         artworkUrl = item.thumbnailUrl,
+        pageUrl = item.url,
+        serviceName = service.name,
+        startPositionMs = startPositionMs,
     )
     OnlineHistory.record(
         item,
@@ -69,6 +78,15 @@ internal suspend fun playOnlineVideo(context: Context, service: OnlineService, i
         OnlineHistory.record(
             item,
             service,
+        )
+        LastPlayed.recordVideo(
+            context = context,
+            uri = null,
+            title = item.title,
+            subtitle = item.uploader,
+            artworkUrl = item.thumbnailUrl,
+            onlineUrl = item.url,
+            onlineService = service.name,
         )
     }
 }
@@ -119,20 +137,30 @@ internal fun playDownload(context: Context, record: DownloadRecord) {
         return
     }
     if (record.isVideo) {
-        openVideoPlayer(
+        val started = openVideoPlayer(
             context = context,
             uri = uri,
             mimeType = VIDEO_MIME_TYPE,
             title = record.title,
             sendHeaders = false,
         )
+        if (started) {
+            LastPlayed.recordVideo(
+                context = context,
+                uri = uri.toString(),
+                title = record.title,
+                subtitle = record.uploader,
+                artworkUrl = record.thumbnailUrl,
+            )
+        }
     } else {
-        MusicController.playRemote(
-            url = uri.toString(),
-            isHls = false,
+        MusicController.playUri(
+            uri = uri.toString(),
+            mediaId = uri.toString(),
             title = record.title,
             artist = record.uploader,
             artworkUrl = record.thumbnailUrl,
+            startPositionMs = 0L,
         )
     }
 }

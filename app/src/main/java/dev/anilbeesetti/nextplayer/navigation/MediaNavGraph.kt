@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import app.triplay.feature.music.lastplayed.LastPlayed
 import dev.anilbeesetti.nextplayer.feature.player.PlayerActivity
 import dev.anilbeesetti.nextplayer.feature.player.utils.PlayerApi
 import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.mediaPickerEntry
@@ -13,6 +14,7 @@ import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.navigateToMedi
 import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.navigateToSearch
 import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.navigateToVault
 import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.searchEntry
+import dev.anilbeesetti.nextplayer.lastplayed.videoTitleOf
 
 fun EntryProviderScope<NavKey>.mediaNavGraph(context: Context, backStack: NavBackStack<NavKey>) {
     mediaPickerEntry(
@@ -54,6 +56,13 @@ internal fun Context.startPlayback(
 }
 
 private fun Context.startPlayback(uri: Uri, playlist: List<Uri>?, grantReadPermission: Boolean) {
+    val isLocalFile = uri.scheme == "content" || uri.scheme == "file"
+    LastPlayed.recordVideo(
+        context = this,
+        uri = uri.toString(),
+        title = videoTitleOf(uri),
+        artworkUrl = if (isLocalFile) uri.toString() else null,
+    )
     if (grantReadPermission) {
         (playlist ?: listOf(element = uri)).forEach {
             grantUriPermission(

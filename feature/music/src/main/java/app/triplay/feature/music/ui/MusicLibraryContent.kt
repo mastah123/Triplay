@@ -51,7 +51,5 @@ internal fun MusicLibraryContent() {
                 }
             }
         }
-
-        MiniPlayer()
     }
 }

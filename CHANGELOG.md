@@ -5,6 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
+### Added
+- One "last played" bar above the bottom navigation on every tab, for whatever you played last: a video, a song or an online item.
+- A song loaded in the music player shows the live player (play/pause, player sheet). Anything else, such as a video or a song after restarting the app, shows a bar with a play button that resumes it.
+- Songs resume at the position where they stopped, also after the app was closed. Videos resume through the video player's own resume setting.
+- Online items are looked up again from their page address when resumed, because their stream links expire.
+- Videos played from folders, network servers, Network Stream, downloads and Online are all remembered.
+
+### Changed
+- The now-playing bar that appeared only on the Music and Online tabs is replaced by the new bar on every tab.
+
+### Notes
+- Resuming an online video starts it from the beginning; the video player cannot report where it stopped.
+- After a restart, resuming a song plays just that song, without the old queue.
+
 ## [0.7.2] - 2026-12-20
 
 ### Fixed

@@ -9,6 +9,8 @@
     <string name="music_permission_settings">Open app settings</string>
     <string name="music_empty">No music found on this device</string>
     <string name="music_failed">Couldn\'t read your music library</string>
+    <string name="music_resume">Resume</string>
+    <string name="music_continue_watching">Continue watching</string>
     <string name="music_play_all">Play</string>
     <string name="music_shuffle_all">Shuffle</string>
     <string name="music_play">Play</string>

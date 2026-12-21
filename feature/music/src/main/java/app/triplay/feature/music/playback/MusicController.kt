@@ -3,25 +3,36 @@ package app.triplay.feature.music.playback
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import app.triplay.feature.music.lastplayed.LastPlayed
+import app.triplay.feature.music.lastplayed.LastPlayedEntry
 import app.triplay.feature.music.model.Song
 import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /** App-wide handle on the music session. Call every method from the main thread. */
 object MusicController {
 
     private const val TAG = "MusicController"
     private const val HLS_MIME_TYPE = "application/x-mpegURL"
+    private const val POSITION_SAVE_INTERVAL_MS = 5_000L
 
     private val stateInternal = MutableStateFlow(value = NowPlayingState())
     val state: StateFlow<NowPlayingState> = stateInternal.asStateFlow()
@@ -32,17 +43,22 @@ object MusicController {
     private val pendingActions = mutableListOf<(MediaController) -> Unit>()
     private var controller: MediaController? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
+    private var applicationContext: Context? = null
+    private var positionJob: Job? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             publishState(player)
             if (events.contains(Player.EVENT_TIMELINE_CHANGED)) publishQueue(player)
+            trackLastPlayed(player, events)
         }
     }
 
     fun connect(context: Context) {
         if (controllerFuture != null) return
         val appContext = context.applicationContext
+        applicationContext = appContext
         val sessionToken = try {
             SessionToken(
                 appContext,
@@ -85,32 +101,72 @@ object MusicController {
         }
     }
 
-    /** Plays a single online stream (not part of the local library). */
+    /** Plays one online stream. [pageUrl] and [serviceName] let the app find it again later. */
     fun playRemote(
         url: String,
         isHls: Boolean,
         title: String,
         artist: String,
         artworkUrl: String?,
+        pageUrl: String? = null,
+        serviceName: String? = null,
+        startPositionMs: Long = 0L,
     ) {
-        val builder = MediaItem.Builder()
-            .setMediaId(url)
-            .setUri(url)
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(title)
-                    .setArtist(artist)
-                    .setArtworkUri(artworkUrl?.let(Uri::parse))
-                    .build(),
+        val extras = Bundle().apply {
+            putString(
+                MusicItemExtras.URI,
+                url,
             )
-        if (isHls) builder.setMimeType(HLS_MIME_TYPE)
-        val item = builder.build()
-        runWhenConnected { player ->
-            player.shuffleModeEnabled = false
-            player.setMediaItem(item)
-            player.prepare()
-            player.play()
+            pageUrl?.let {
+                putString(
+                    MusicItemExtras.ONLINE_URL,
+                    it,
+                )
+            }
+            serviceName?.let {
+                putString(
+                    MusicItemExtras.ONLINE_SERVICE,
+                    it,
+                )
+            }
         }
+        startSingle(
+            item = buildItem(
+                mediaId = url,
+                uri = url,
+                title = title,
+                artist = artist,
+                album = null,
+                artworkUrl = artworkUrl,
+                extras = extras,
+                isHls = isHls,
+            ),
+            startPositionMs = startPositionMs,
+        )
+    }
+
+    /** Plays one file or library song, for example to resume it where it stopped. */
+    fun playUri(
+        uri: String,
+        mediaId: String,
+        title: String,
+        artist: String,
+        artworkUrl: String?,
+        startPositionMs: Long,
+    ) {
+        startSingle(
+            item = buildItem(
+                mediaId = mediaId,
+                uri = uri,
+                title = title,
+                artist = artist,
+                album = null,
+                artworkUrl = artworkUrl,
+                extras = bundleOf(MusicItemExtras.URI to uri),
+                isHls = false,
+            ),
+            startPositionMs = startPositionMs,
+        )
     }
 
     fun playNext(song: Song) = enqueue(
@@ -230,16 +286,97 @@ object MusicController {
         }
     }
 
-    private fun toMediaItem(song: Song): MediaItem = MediaItem.Builder()
-        .setMediaId(song.id.toString())
-        .setUri(song.uri)
-        .setMediaMetadata(
-            MediaMetadata.Builder()
-                .setTitle(song.title)
-                .setArtist(song.artist)
-                .setAlbumTitle(song.album)
-                .setArtworkUri(song.artworkUri)
-                .build(),
+    private fun startSingle(item: MediaItem, startPositionMs: Long) {
+        runWhenConnected { player ->
+            player.shuffleModeEnabled = false
+            player.setMediaItem(
+                item,
+                startPositionMs,
+            )
+            player.prepare()
+            player.play()
+        }
+    }
+
+    private fun trackLastPlayed(player: Player, events: Player.Events) {
+        val context = applicationContext ?: return
+        val isRelevant = events.containsAny(
+            Player.EVENT_IS_PLAYING_CHANGED,
+            Player.EVENT_MEDIA_ITEM_TRANSITION,
         )
-        .build()
+        if (!isRelevant) return
+        val item = player.currentMediaItem ?: return
+        positionJob?.cancel()
+        if (!player.isPlaying) {
+            LastPlayed.updatePosition(
+                context,
+                item.mediaId,
+                player.currentPosition,
+            )
+            return
+        }
+        val extras = item.mediaMetadata.extras
+        LastPlayed.recordAudio(
+            context,
+            LastPlayedEntry(
+                isVideo = false,
+                mediaId = item.mediaId,
+                uri = extras?.getString(MusicItemExtras.URI),
+                title = item.mediaMetadata.title?.toString().orEmpty(),
+                subtitle = item.mediaMetadata.artist?.toString().orEmpty(),
+                artworkUrl = item.mediaMetadata.artworkUri?.toString(),
+                positionMs = player.currentPosition,
+                onlineUrl = extras?.getString(MusicItemExtras.ONLINE_URL),
+                onlineService = extras?.getString(MusicItemExtras.ONLINE_SERVICE),
+                playedAt = System.currentTimeMillis(),
+            ),
+        )
+        positionJob = scope.launch {
+            while (true) {
+                delay(POSITION_SAVE_INTERVAL_MS)
+                LastPlayed.updatePosition(
+                    context,
+                    item.mediaId,
+                    player.currentPosition,
+                )
+            }
+        }
+    }
+
+    private fun toMediaItem(song: Song): MediaItem = buildItem(
+        mediaId = song.id.toString(),
+        uri = song.uri.toString(),
+        title = song.title,
+        artist = song.artist,
+        album = song.album,
+        artworkUrl = song.artworkUri.toString(),
+        extras = bundleOf(MusicItemExtras.URI to song.uri.toString()),
+        isHls = false,
+    )
+
+    private fun buildItem(
+        mediaId: String,
+        uri: String,
+        title: String,
+        artist: String,
+        album: String?,
+        artworkUrl: String?,
+        extras: Bundle,
+        isHls: Boolean,
+    ): MediaItem {
+        val builder = MediaItem.Builder()
+            .setMediaId(mediaId)
+            .setUri(uri)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(artist)
+                    .setAlbumTitle(album)
+                    .setArtworkUri(artworkUrl?.let(Uri::parse))
+                    .setExtras(extras)
+                    .build(),
+            )
+        if (isHls) builder.setMimeType(HLS_MIME_TYPE)
+        return builder.build()
+    }
 }
