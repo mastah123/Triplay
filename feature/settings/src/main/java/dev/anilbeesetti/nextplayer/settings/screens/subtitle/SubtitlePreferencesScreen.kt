@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -29,7 +28,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.model.Font
-import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
 import dev.anilbeesetti.nextplayer.core.ui.components.ListSectionTitle
@@ -195,25 +193,6 @@ private fun SubtitlePreferencesScreenContent(
                     onValueChange = {
                         onAction(SubtitlePreferencesUiEvent.UpdateSubtitleFontSize(it.toInt()))
                     },
-                    trailingContent = {
-                        FilledIconButton(
-                            enabled = state.preferences.useSystemCaptionStyle.not(),
-                            onClick = {
-                                onAction(
-                                    SubtitlePreferencesUiEvent.UpdateSubtitleFontSize(
-                                        PlayerPreferences.DEFAULT_SUBTITLE_TEXT_SIZE,
-                                    ),
-                                )
-                            },
-                        ) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_seek_increment,
-                                ),
-                            )
-                        }
-                    },
                 )
                 PreferenceSwitch(
                     title = stringResource(id = R.string.subtitle_background),
@@ -229,13 +208,6 @@ private fun SubtitlePreferencesScreenContent(
                     icon = NextIcons.Style,
                     isChecked = state.preferences.applyEmbeddedStyles,
                     onClick = { onAction(SubtitlePreferencesUiEvent.ToggleApplyEmbeddedStyles) },
-                )
-                ClickablePreferenceItem(
-                    title = stringResource(id = R.string.reset_subtitle_position),
-                    description = stringResource(id = R.string.reset_subtitle_position_desc),
-                    icon = NextIcons.History,
-                    enabled = state.preferences.subtitleOffsetY != 0f,
-                    onClick = { onAction(SubtitlePreferencesUiEvent.ResetSubtitlePosition) },
                     isLastItem = true,
                 )
             }

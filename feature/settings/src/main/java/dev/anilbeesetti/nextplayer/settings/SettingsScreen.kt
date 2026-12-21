@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -26,7 +25,6 @@ import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.rememberRestorableFocusState
 import dev.anilbeesetti.nextplayer.core.ui.components.restorableFocusGroup
 import dev.anilbeesetti.nextplayer.core.ui.components.restorableFocusItem
-import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusDown
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 
 data class SettingsOutput(val navigateUp: () -> Unit, val openSetting: (Setting) -> Unit)
@@ -38,12 +36,34 @@ private sealed interface SettingsAction {
 
 @Composable
 fun SettingsScreen(output: SettingsOutput) {
-    SettingsScreenContent { action ->
-        when (action) {
-            is SettingsAction.NavigateUp -> output.navigateUp()
-            is SettingsAction.OpenSetting -> output.openSetting(action.setting)
-        }
-    }
+    SettingsMenu(
+        titleResId = R.string.settings,
+        rows = SettingRow.topLevel,
+        output = output,
+    )
+}
+
+@Composable
+fun VideoPlayerSettingsScreen(output: SettingsOutput) {
+    SettingsMenu(
+        titleResId = R.string.video_player,
+        rows = SettingRow.videoPlayer,
+        output = output,
+    )
+}
+
+@Composable
+private fun SettingsMenu(titleResId: Int, rows: List<SettingRow>, output: SettingsOutput) {
+    SettingsMenuContent(
+        titleResId = titleResId,
+        rows = rows,
+        onAction = { action ->
+            when (action) {
+                is SettingsAction.NavigateUp -> output.navigateUp()
+                is SettingsAction.OpenSetting -> output.openSetting(action.setting)
+            }
+        },
+    )
 }
 
 @OptIn(
@@ -51,18 +71,20 @@ fun SettingsScreen(output: SettingsOutput) {
     ExperimentalMaterial3ExpressiveApi::class,
 )
 @Composable
-private fun SettingsScreenContent(onAction: (SettingsAction) -> Unit) {
-    val settingRows = remember { SettingRow.entries }
+private fun SettingsMenuContent(
+    titleResId: Int,
+    rows: List<SettingRow>,
+    onAction: (SettingsAction) -> Unit,
+) {
     val focusState = rememberRestorableFocusState()
 
     Scaffold(
         topBar = {
             NextTopAppBar(
-                title = stringResource(id = R.string.settings),
+                title = stringResource(id = titleResId),
                 navigationIcon = {
                     FilledTonalIconButton(
                         onClick = { onAction(SettingsAction.NavigateUp) },
-                        modifier = Modifier.tvFocusDown(focusState.requester),
                     ) {
                         Icon(
                             imageVector = NextIcons.ArrowBack,
@@ -84,7 +106,7 @@ private fun SettingsScreenContent(onAction: (SettingsAction) -> Unit) {
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            settingRows.forEachIndexed { index, row ->
+            rows.forEachIndexed { index, row ->
                 key(row) {
                     ClickablePreferenceItem(
                         modifier = Modifier.restorableFocusItem(
@@ -96,7 +118,7 @@ private fun SettingsScreenContent(onAction: (SettingsAction) -> Unit) {
                         icon = row.icon,
                         onClick = { onAction(SettingsAction.OpenSetting(row.setting)) },
                         isFirstItem = index == 0,
-                        isLastItem = index == settingRows.lastIndex,
+                        isLastItem = index == rows.lastIndex,
                     )
                 }
             }
@@ -105,14 +127,15 @@ private fun SettingsScreenContent(onAction: (SettingsAction) -> Unit) {
 }
 
 enum class Setting {
-    APPEARANCE,
-    MEDIA_LIBRARY,
+    VIDEO_PLAYER,
+    MUSIC_PLAYER,
+    GENERAL,
+    ABOUT,
     PLAYER,
     GESTURES,
     AUDIO,
     SUBTITLE,
-    GENERAL,
-    ABOUT,
+    MEDIA_LIBRARY,
 }
 
 private enum class SettingRow(
@@ -121,19 +144,31 @@ private enum class SettingRow(
     val icon: ImageVector,
     val setting: Setting,
 ) {
-    APPEARANCE(
-        titleResId = R.string.appearance_name,
-        descriptionResId = R.string.appearance_description,
-        icon = NextIcons.Appearance,
-        setting = Setting.APPEARANCE,
+    VIDEO_PLAYER(
+        titleResId = R.string.video_player,
+        descriptionResId = R.string.video_player_description,
+        icon = NextIcons.Player,
+        setting = Setting.VIDEO_PLAYER,
     ),
-    MEDIA_LIBRARY(
-        titleResId = R.string.media_library,
-        descriptionResId = R.string.media_library_description,
-        icon = NextIcons.Movie,
-        setting = Setting.MEDIA_LIBRARY,
+    MUSIC_PLAYER(
+        titleResId = R.string.music_player,
+        descriptionResId = R.string.music_player_description,
+        icon = NextIcons.Audio,
+        setting = Setting.MUSIC_PLAYER,
     ),
-    PLAYER(
+    GENERAL(
+        titleResId = R.string.general_name,
+        descriptionResId = R.string.general_description,
+        icon = NextIcons.ExtraSettings,
+        setting = Setting.GENERAL,
+    ),
+    ABOUT(
+        titleResId = R.string.about_name,
+        descriptionResId = R.string.about_description,
+        icon = NextIcons.Info,
+        setting = Setting.ABOUT,
+    ),
+    PLAYBACK(
         titleResId = R.string.player_name,
         descriptionResId = R.string.player_description,
         icon = NextIcons.Player,
@@ -151,22 +186,33 @@ private enum class SettingRow(
         icon = NextIcons.Audio,
         setting = Setting.AUDIO,
     ),
-    SUBTITLE(
+    SUBTITLES(
         titleResId = R.string.subtitle,
         descriptionResId = R.string.subtitle_desc,
         icon = NextIcons.Subtitle,
         setting = Setting.SUBTITLE,
     ),
-    GENERAL(
-        titleResId = R.string.general_name,
-        descriptionResId = R.string.general_description,
-        icon = NextIcons.ExtraSettings,
-        setting = Setting.GENERAL,
+    LIBRARY(
+        titleResId = R.string.media_library,
+        descriptionResId = R.string.media_library_description,
+        icon = NextIcons.Movie,
+        setting = Setting.MEDIA_LIBRARY,
     ),
-    ABOUT(
-        titleResId = R.string.about_name,
-        descriptionResId = R.string.about_description,
-        icon = NextIcons.Info,
-        setting = Setting.ABOUT,
-    ),
+    ;
+
+    companion object {
+        val topLevel = listOf(
+            VIDEO_PLAYER,
+            MUSIC_PLAYER,
+            GENERAL,
+            ABOUT,
+        )
+        val videoPlayer = listOf(
+            PLAYBACK,
+            GESTURES,
+            AUDIO,
+            SUBTITLES,
+            LIBRARY,
+        )
+    }
 }

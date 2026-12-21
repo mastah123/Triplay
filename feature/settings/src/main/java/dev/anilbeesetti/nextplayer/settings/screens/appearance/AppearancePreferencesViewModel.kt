@@ -40,17 +40,10 @@ class AppearancePreferencesViewModel(
     override fun onAction(action: AppearancePreferencesEvent) {
         when (action) {
             is AppearancePreferencesEvent.NavigateUp -> output.navigateUp()
-
             is AppearancePreferencesEvent.ShowDialog -> showDialog(action.value)
-
             is AppearancePreferencesEvent.ToggleDarkTheme -> toggleDarkTheme()
-
             is AppearancePreferencesEvent.UpdateThemeConfig -> updateThemeConfig(action.themeConfig)
-
             is AppearancePreferencesEvent.ToggleUseDynamicColors -> toggleUseDynamicColors()
-
-            is AppearancePreferencesEvent.ToggleUseHighContrastDarkTheme ->
-                toggleUseHighContrastDarkTheme()
         }
     }
 
@@ -87,14 +80,6 @@ class AppearancePreferencesViewModel(
             }
         }
     }
-
-    private fun toggleUseHighContrastDarkTheme() {
-        viewModelScope.launch {
-            preferencesRepository.updateApplicationPreferences {
-                it.copy(useHighContrastDarkTheme = !it.useHighContrastDarkTheme)
-            }
-        }
-    }
 }
 
 @Stable
@@ -110,7 +95,6 @@ sealed interface AppearancePreferencesEvent {
     data object ToggleDarkTheme : AppearancePreferencesEvent
     data class UpdateThemeConfig(val themeConfig: ThemeConfig) : AppearancePreferencesEvent
     data object ToggleUseDynamicColors : AppearancePreferencesEvent
-    data object ToggleUseHighContrastDarkTheme : AppearancePreferencesEvent
 }
 
 sealed interface AppearancePreferenceDialog {

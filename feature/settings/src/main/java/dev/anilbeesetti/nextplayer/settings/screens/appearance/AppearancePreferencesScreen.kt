@@ -104,15 +104,6 @@ private fun AppearancePreferencesScreenContent(
                         )
                     },
                     isFirstItem = true,
-                )
-                PreferenceSwitch(
-                    title = stringResource(R.string.high_contrast_dark_theme),
-                    description = stringResource(R.string.high_contrast_dark_theme_desc),
-                    icon = NextIcons.Contrast,
-                    isChecked = state.preferences.useHighContrastDarkTheme,
-                    onClick = {
-                        onAction(AppearancePreferencesEvent.ToggleUseHighContrastDarkTheme)
-                    },
                     isLastItem = !supportsDynamicTheming(),
                 )
                 if (supportsDynamicTheming()) {

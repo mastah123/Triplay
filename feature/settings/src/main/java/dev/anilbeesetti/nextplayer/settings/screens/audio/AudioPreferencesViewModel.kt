@@ -49,10 +49,6 @@ class AudioPreferencesViewModel(
             is AudioPreferencesUiEvent.TogglePauseOnHeadsetDisconnect ->
                 togglePauseOnHeadsetDisconnect()
 
-            is AudioPreferencesUiEvent.ToggleShowSystemVolumePanel -> toggleShowSystemVolumePanel()
-
-            is AudioPreferencesUiEvent.ToggleRequireAudioFocus -> toggleRequireAudioFocus()
-
             is AudioPreferencesUiEvent.ToggleVolumeBoost -> toggleVolumeBoost()
         }
     }
@@ -73,22 +69,6 @@ class AudioPreferencesViewModel(
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
                 it.copy(pauseOnHeadsetDisconnect = !it.pauseOnHeadsetDisconnect)
-            }
-        }
-    }
-
-    private fun toggleShowSystemVolumePanel() {
-        viewModelScope.launch {
-            preferencesRepository.updatePlayerPreferences {
-                it.copy(showSystemVolumePanel = !it.showSystemVolumePanel)
-            }
-        }
-    }
-
-    private fun toggleRequireAudioFocus() {
-        viewModelScope.launch {
-            preferencesRepository.updatePlayerPreferences {
-                it.copy(requireAudioFocus = !it.requireAudioFocus)
             }
         }
     }
@@ -118,7 +98,5 @@ sealed interface AudioPreferencesUiEvent {
     data class ShowDialog(val value: AudioPreferenceDialog?) : AudioPreferencesUiEvent
     data class UpdateAudioLanguage(val value: String) : AudioPreferencesUiEvent
     data object TogglePauseOnHeadsetDisconnect : AudioPreferencesUiEvent
-    data object ToggleShowSystemVolumePanel : AudioPreferencesUiEvent
-    data object ToggleRequireAudioFocus : AudioPreferencesUiEvent
     data object ToggleVolumeBoost : AudioPreferencesUiEvent
 }

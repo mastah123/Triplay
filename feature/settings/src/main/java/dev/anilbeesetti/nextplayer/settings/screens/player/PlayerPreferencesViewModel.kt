@@ -4,7 +4,6 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.viewModelScope
 import dev.anilbeesetti.nextplayer.core.common.extensions.round
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
-import dev.anilbeesetti.nextplayer.core.model.ControlButtonsPosition
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.model.Resume
 import dev.anilbeesetti.nextplayer.core.model.ScreenOrientation
@@ -66,11 +65,6 @@ class PlayerPreferencesViewModel(
                     action.value,
                 )
 
-            is PlayerPreferencesUiEvent.UpdatePreferredControlButtonsPosition ->
-                updatePreferredControlButtonsPosition(
-                    action.value,
-                )
-
             is PlayerPreferencesUiEvent.UpdateDefaultPlaybackSpeed -> updateDefaultPlaybackSpeed(
                 action.value,
             )
@@ -79,9 +73,6 @@ class PlayerPreferencesViewModel(
                 updateControlAutoHideTimeout(
                     action.value,
                 )
-
-            is PlayerPreferencesUiEvent.ToggleUseMaterialYouControls ->
-                toggleUseMaterialYouControls()
         }
     }
 
@@ -151,14 +142,6 @@ class PlayerPreferencesViewModel(
         }
     }
 
-    private fun updatePreferredControlButtonsPosition(value: ControlButtonsPosition) {
-        viewModelScope.launch {
-            preferencesRepository.updatePlayerPreferences {
-                it.copy(controlButtonsPosition = value)
-            }
-        }
-    }
-
     private fun updateDefaultPlaybackSpeed(value: Float) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
@@ -174,14 +157,6 @@ class PlayerPreferencesViewModel(
             }
         }
     }
-
-    private fun toggleUseMaterialYouControls() {
-        viewModelScope.launch {
-            preferencesRepository.updatePlayerPreferences {
-                it.copy(useMaterialYouControls = !it.useMaterialYouControls)
-            }
-        }
-    }
 }
 
 @Stable
@@ -193,7 +168,6 @@ data class PlayerPreferencesUiState(
 sealed interface PlayerPreferenceDialog {
     data object ResumeDialog : PlayerPreferenceDialog
     data object PlayerScreenOrientationDialog : PlayerPreferenceDialog
-    data object ControlButtonsDialog : PlayerPreferenceDialog
 }
 
 sealed interface PlayerPreferencesUiEvent {
@@ -209,9 +183,6 @@ sealed interface PlayerPreferencesUiEvent {
     data object ToggleRememberSelections : PlayerPreferencesUiEvent
     data class UpdatePreferredPlayerOrientation(val value: ScreenOrientation) :
         PlayerPreferencesUiEvent
-    data class UpdatePreferredControlButtonsPosition(val value: ControlButtonsPosition) :
-        PlayerPreferencesUiEvent
     data class UpdateDefaultPlaybackSpeed(val value: Float) : PlayerPreferencesUiEvent
     data class UpdateControlAutoHideTimeout(val value: Int) : PlayerPreferencesUiEvent
-    data object ToggleUseMaterialYouControls : PlayerPreferencesUiEvent
 }

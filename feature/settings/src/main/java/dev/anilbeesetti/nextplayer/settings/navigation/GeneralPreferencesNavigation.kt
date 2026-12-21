@@ -19,7 +19,10 @@ fun NavBackStack<NavKey>.navigateToGeneralPreferences() {
     add(element = GeneralPreferencesRoute)
 }
 
-fun EntryProviderScope<NavKey>.generalPreferencesEntry(onNavigateUp: () -> Unit) {
+fun EntryProviderScope<NavKey>.generalPreferencesEntry(
+    onNavigateUp: () -> Unit,
+    onAppearanceClick: () -> Unit,
+) {
     entry<GeneralPreferencesRoute> {
         val context = LocalContext.current
         val output = GeneralPreferencesViewModel.Output(
@@ -36,6 +39,9 @@ fun EntryProviderScope<NavKey>.generalPreferencesEntry(onNavigateUp: () -> Unit)
             parameters = { parametersOf(output) },
         )
         SideEffect { viewModel.output = output }
-        GeneralPreferencesScreen(viewModel = viewModel)
+        GeneralPreferencesScreen(
+            viewModel = viewModel,
+            onAppearanceClick = onAppearanceClick,
+        )
     }
 }

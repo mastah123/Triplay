@@ -29,13 +29,11 @@ fun NavBackStack<NavKey>.navigateToFolderPreferencesScreen() {
 fun EntryProviderScope<NavKey>.mediaLibraryPreferencesEntry(
     onNavigateUp: () -> Unit,
     onFolderSettingClick: () -> Unit,
-    onThumbnailSettingClick: () -> Unit,
 ) {
     entry<MediaLibraryPreferencesRoute> {
         val output = MediaLibraryPreferencesViewModel.Output(
             navigateUp = onNavigateUp,
             openFolders = onFolderSettingClick,
-            openThumbnails = onThumbnailSettingClick,
         )
         val viewModel = koinViewModel<MediaLibraryPreferencesViewModel>(
             parameters = { parametersOf(output) },

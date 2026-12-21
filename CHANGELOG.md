@@ -5,6 +5,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
+### Added
+- Music player settings: pause when headphones disconnect, and skip silence. They apply to the music player right away and are included in "Reset all settings".
+
+### Changed
+- Settings now has four entries: Video player, Music player, General and About. Video player holds Playback, Gestures, Audio, Subtitles and Library.
+- Theme (dark mode and wallpaper colors) moved into General.
+- About points to the Triplay GitHub page and credits NextPlayer and NewPipeExtractor. The upstream developer's donation links were removed.
+- Rewrote the wording of the settings screens: shorter, consistent, sentence case ("Subtitles", "Library", "Pause when headphones disconnect", "Reset all settings").
+
+### Removed
+- Settings: high-contrast dark theme, Material You controls, thumbnail generation (the Thumbnail screen), mark last played media, mark new media, network watch history, require audio focus, system volume panel, and every per-row reset button and "reset subtitle position" row. The single "Reset all settings" stays.
+- Dead code for these settings (unused view-model actions and the control button position dialog).
+
+### Notes
+- Removed settings keep their default values: network videos stay in watch history, new and last played media are still marked, audio focus is required, and the system volume panel is shown.
+- Your saved video settings and the music settings are separate; "Export settings" covers the video settings only.
+
 ## [0.6.0] - 2026-12-20
 
 ### Changed

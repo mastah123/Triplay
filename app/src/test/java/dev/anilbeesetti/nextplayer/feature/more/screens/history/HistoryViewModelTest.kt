@@ -177,7 +177,6 @@ class HistoryViewModelTest {
                 output = MediaLibraryPreferencesViewModel.Output(
                     navigateUp = {},
                     openFolders = {},
-                    openThumbnails = {},
                 ),
             )
             try {

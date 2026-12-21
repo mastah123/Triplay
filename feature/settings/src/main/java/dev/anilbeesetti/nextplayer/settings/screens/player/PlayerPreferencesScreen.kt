@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -23,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.common.extensions.isPipFeatureSupported
-import dev.anilbeesetti.nextplayer.core.model.ControlButtonsPosition
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.model.Resume
 import dev.anilbeesetti.nextplayer.core.model.ScreenOrientation
@@ -42,7 +40,6 @@ import dev.anilbeesetti.nextplayer.core.ui.preview.DayNightPreview
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.settings.composables.OptionsDialog
 import dev.anilbeesetti.nextplayer.settings.extensions.name
-import dev.anilbeesetti.nextplayer.settings.screens.player.PlayerPreferencesUiEvent.UpdatePreferredControlButtonsPosition
 
 @Composable
 fun PlayerPreferencesScreen(viewModel: PlayerPreferencesViewModel) {
@@ -97,14 +94,6 @@ private fun PlayerPreferencesScreenContent(
             Column(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
-                PreferenceSwitch(
-                    title = stringResource(id = R.string.material_you_controls),
-                    description = stringResource(id = R.string.material_you_controls_description),
-                    icon = NextIcons.Appearance,
-                    isChecked = state.preferences.useMaterialYouControls,
-                    onClick = { onAction(PlayerPreferencesUiEvent.ToggleUseMaterialYouControls) },
-                    isFirstItem = true,
-                )
                 PreferenceSlider(
                     title = stringResource(R.string.controller_timeout),
                     description = if (state.preferences.controllerAutoHideTimeout == 0) {
@@ -129,22 +118,7 @@ private fun PlayerPreferencesScreenContent(
                         )
                     },
                     isLastItem = true,
-                    trailingContent = {
-                        FilledIconButton(onClick = {
-                            onAction(
-                                PlayerPreferencesUiEvent.UpdateControlAutoHideTimeout(
-                                    PlayerPreferences.DEFAULT_CONTROLLER_AUTO_HIDE_TIMEOUT,
-                                ),
-                            )
-                        }) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_controller_timeout,
-                                ),
-                            )
-                        }
-                    },
+                    isFirstItem = true,
                 )
             }
 
@@ -176,20 +150,6 @@ private fun PlayerPreferencesScreenContent(
                     },
                     onReset = {
                         onAction(PlayerPreferencesUiEvent.UpdateDefaultPlaybackSpeed(value = 1f))
-                    },
-                    trailingContent = {
-                        FilledIconButton(onClick = {
-                            onAction(
-                                PlayerPreferencesUiEvent.UpdateDefaultPlaybackSpeed(value = 1f),
-                            )
-                        }) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_default_playback_speed,
-                                ),
-                            )
-                        }
                     },
                 )
                 PreferenceSwitch(
@@ -298,30 +258,6 @@ private fun PlayerPreferencesScreenContent(
                                 onClick = {
                                     onAction(
                                         PlayerPreferencesUiEvent.UpdatePreferredPlayerOrientation(
-                                            value = it,
-                                        ),
-                                    )
-                                    onAction(PlayerPreferencesUiEvent.ShowDialog(value = null))
-                                },
-                            )
-                        }
-                    }
-                }
-
-                PlayerPreferenceDialog.ControlButtonsDialog -> {
-                    OptionsDialog(
-                        text = stringResource(id = R.string.control_buttons_alignment),
-                        onDismissClick = {
-                            onAction(PlayerPreferencesUiEvent.ShowDialog(value = null))
-                        },
-                    ) {
-                        items(ControlButtonsPosition.entries.toTypedArray()) {
-                            RadioTextButton(
-                                text = it.name(),
-                                selected = it == state.preferences.controlButtonsPosition,
-                                onClick = {
-                                    onAction(
-                                        UpdatePreferredControlButtonsPosition(
                                             value = it,
                                         ),
                                     )

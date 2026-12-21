@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -120,25 +119,6 @@ private fun GesturePreferencesScreenContent(
                     onValueChange = {
                         onAction(GesturePreferencesUiEvent.UpdateSeekSensitivity(value = it))
                     },
-                    trailingContent = {
-                        FilledIconButton(
-                            enabled = state.preferences.useSeekControls,
-                            onClick = {
-                                onAction(
-                                    GesturePreferencesUiEvent.UpdateSeekSensitivity(
-                                        PlayerPreferences.DEFAULT_SEEK_SENSITIVITY,
-                                    ),
-                                )
-                            },
-                        ) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_seek_sensitivity,
-                                ),
-                            )
-                        }
-                    },
                 )
                 PreferenceSwitch(
                     title = stringResource(id = R.string.brightness_gesture),
@@ -165,25 +145,6 @@ private fun GesturePreferencesScreenContent(
                             ),
                         )
                     },
-                    trailingContent = {
-                        FilledIconButton(
-                            enabled = state.preferences.enableBrightnessSwipeGesture,
-                            onClick = {
-                                onAction(
-                                    GesturePreferencesUiEvent.UpdateBrightnessGestureSensitivity(
-                                        PlayerPreferences.DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY,
-                                    ),
-                                )
-                            },
-                        ) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_brightness_gesture_sensitivity,
-                                ),
-                            )
-                        }
-                    },
                 )
                 PreferenceSwitch(
                     title = stringResource(id = R.string.volume_gesture),
@@ -207,25 +168,6 @@ private fun GesturePreferencesScreenContent(
                         onAction(
                             GesturePreferencesUiEvent.UpdateVolumeGestureSensitivity(value = it),
                         )
-                    },
-                    trailingContent = {
-                        FilledIconButton(
-                            enabled = state.preferences.enableVolumeSwipeGesture,
-                            onClick = {
-                                onAction(
-                                    GesturePreferencesUiEvent.UpdateVolumeGestureSensitivity(
-                                        PlayerPreferences.DEFAULT_VOLUME_GESTURE_SENSITIVITY,
-                                    ),
-                                )
-                            },
-                        ) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_volume_gesture_sensitivity,
-                                ),
-                            )
-                        }
                     },
                 )
                 PreferenceSwitch(
@@ -293,22 +235,6 @@ private fun GesturePreferencesScreenContent(
                                 PlayerPreferences.DEFAULT_SEEK_INCREMENT,
                             ),
                         )
-                    },
-                    trailingContent = {
-                        FilledIconButton(onClick = {
-                            onAction(
-                                GesturePreferencesUiEvent.UpdateSeekIncrement(
-                                    PlayerPreferences.DEFAULT_SEEK_INCREMENT,
-                                ),
-                            )
-                        }) {
-                            Icon(
-                                imageVector = NextIcons.History,
-                                contentDescription = stringResource(
-                                    id = R.string.reset_seek_increment,
-                                ),
-                            )
-                        }
                     },
                 )
             }

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_export">Export settings</string>
-    <string name="settings_export_description">Save settings to a JSON file</string>
+    <string name="settings_export_description">Save your settings to a file</string>
     <string name="settings_import">Import settings</string>
-    <string name="settings_import_description">Restore settings from a JSON file</string>
+    <string name="settings_import_description">Restore your settings from a file</string>
     <string name="settings_export_confirmation">Export application and player settings to a JSON file.</string>
     <string name="settings_export_include_credentials">Include network connections and credentials</string>
     <string name="settings_export_credentials_warning">The JSON file is not encrypted. It may contain passwords and SSH private keys. Keep it safe.</string>
@@ -16,10 +16,10 @@
     <string name="settings_import_failed">Could not finish importing settings. Please try again.</string>
     <string name="settings_import_invalid">Could not read this file, or it contains no supported JSON settings</string>
     <string name="app_name" translatable="false">Triplay</string>
-    <string name="about_description">Version, support, credits</string>
+    <string name="about_description">Version, licenses and credits</string>
     <string name="about_name">About</string>
-    <string name="appearance_description">Adjust the app to your liking</string>
-    <string name="appearance_name">Appearance</string>
+    <string name="appearance_description">Dark mode and colors</string>
+    <string name="appearance_name">Theme</string>
     <string name="ascending">Ascending</string>
     <string name="cancel">Cancel</string>
     <string name="descending">Descending</string>
@@ -48,23 +48,23 @@
     <string name="player_controls_play_pause">Player play pause</string>
     <string name="player_controls_previous">Player previous</string>
     <string name="player_controls_progress">Player progress bar</string>
-    <string name="player_description">Player appearance, playback controls</string>
-    <string name="player_name">Player</string>
+    <string name="player_description">Resume, speed, autoplay and background play</string>
+    <string name="player_name">Playback</string>
     <string name="gestures_name">Gestures</string>
-    <string name="gestures_description">Configure player touch gestures</string>
+    <string name="gestures_description">Touch gestures in the video player</string>
     <string name="quick_settings">Quick Settings</string>
     <string name="autoplay_settings">Autoplay</string>
-    <string name="autoplay_settings_description">Automatically play the next video in the current folder</string>
+    <string name="autoplay_settings_description">Play the next video in the folder automatically</string>
     <string name="tunneled_playback">Tunneled playback</string>
-    <string name="tunneled_playback_description">Use tunneled playback when supported by the device and media. May improve Dolby Vision and HDR10+ playback on Android TVs. Applies to new playback sessions.</string>
+    <string name="tunneled_playback_description">Can improve Dolby Vision and HDR10+ playback on supported devices</string>
     <string name="pip_settings">Picture in Picture Mode</string>
-    <string name="pip_settings_description">Automatically switch to miniature player when tapping Home Button</string>
+    <string name="pip_settings_description">Switch to a small window when you press Home</string>
     <string name="remember_brightness_level">Remember brightness level</string>
-    <string name="remember_brightness_level_description">Remember brightness level between playback sessions</string>
+    <string name="remember_brightness_level_description">Keep your brightness between videos</string>
     <string name="remember_selections">Remember selections</string>
-    <string name="remember_selections_description">Remember selections for each file like audio track, subtitle track, etc.</string>
+    <string name="remember_selections_description">Remember the audio and subtitle choice for each video</string>
     <string name="resume">Resume</string>
-    <string name="resume_description">Select whether to resume played videos from the point where you stopped</string>
+    <string name="resume_description">Continue videos from where you stopped</string>
     <string name="seek_gesture">Seek gesture</string>
     <string name="seek_gesture_description">Swipe horizontally to seek forwards or backwards</string>
     <string name="select_audio_track">Select audio track</string>
@@ -77,7 +77,7 @@
     <string name="title_activity_player">Triplay Activity</string>
     <string name="unknown_error">An unknown error has occurred</string>
     <string name="playback">Playback</string>
-    <string name="interface_name">Interface</string>
+    <string name="interface_name">Controls</string>
     <string name="a_z">A-Z</string>
     <string name="z_a">Z-A</string>
     <string name="shortest">Shortest</string>
@@ -87,14 +87,14 @@
     <string name="dark_theme">Dark theme</string>
     <string name="video_zoom">Video zoom</string>
     <string name="dynamic_theme">Dynamic color theme</string>
-    <string name="dynamic_theme_description">Apply colors from system wallpaper to the application theme</string>
+    <string name="dynamic_theme_description">Use colors from your wallpaper</string>
     <string name="controls_lock">Lock controls</string>
     <string name="controls_unlock">Unlock controls</string>
     <string name="select_playback_speed">Select playback speed</string>
     <string name="audio">Audio</string>
     <string name="preferred_audio_lang">Preferred audio language</string>
     <string name="preferred_audio_lang_description">Language of the audio track you want to use by default</string>
-    <string name="subtitle">Subtitle</string>
+    <string name="subtitle">Subtitles</string>
     <string name="preferred_subtitle_lang">Preferred subtitle language</string>
     <string name="preferred_subtitle_lang_description">Language of the subtitle track you want to use by default</string>
     <string name="system_default">System Default</string>
@@ -108,14 +108,14 @@
     <string name="enable">Enable</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
-    <string name="scan">Scan</string>
-    <string name="media_library">Media library</string>
+    <string name="scan">Folders</string>
+    <string name="media_library">Library</string>
     <string name="force_rescan_storage">Force rescan storage</string>
     <string name="force_rescan_storage_desc">Caution: Initiating a full storage rescan may cause increased resource usage on your device</string>
-    <string name="media_library_description">Scan and manage media library</string>
+    <string name="media_library_description">Folders and watch history</string>
     <string name="scanning_storage">Scanning storage…</string>
     <string name="manage_folders">Manage folders</string>
-    <string name="manage_folders_desc">Select folders to be excluded in the media library</string>
+    <string name="manage_folders_desc">Choose folders to hide from the library</string>
     <string name="video">Video</string>
     <string name="videos">Videos</string>
     <string name="screen_rotation">Screen Rotation</string>
@@ -145,7 +145,7 @@
     <string name="subtitle_text_size">Subtitle text size</string>
     <string name="reset_subtitle_position">Reset subtitle position</string>
     <string name="reset_subtitle_position_desc">Drag subtitles up or down while playing to move them</string>
-    <string name="subtitle_desc">Subtitle appearance, playback options</string>
+    <string name="subtitle_desc">Language, style and size</string>
     <string name="subtitle_background">Subtitle background</string>
     <string name="subtitle_background_desc">Enable background to subtitle text</string>
     <string name="decoder">Decoder</string>
@@ -199,9 +199,9 @@
     <string name="zoom_gesture_description">Pinch to zoom the video</string>
     <string name="high_contrast_dark_theme">High contrast dark theme</string>
     <string name="high_contrast_dark_theme_desc">Use pure black background for dark theme</string>
-    <string name="audio_desc">Audio playback options</string>
-    <string name="pause_on_headset_disconnect">Pause on disconnect</string>
-    <string name="pause_on_headset_disconnect_desc">Pause playback when headset disconnected from the device</string>
+    <string name="audio_desc">Language, volume boost and headphones</string>
+    <string name="pause_on_headset_disconnect">Pause when headphones disconnect</string>
+    <string name="pause_on_headset_disconnect_desc">Pause playback when headphones are unplugged or disconnected</string>
     <string name="system_volume_panel">System volume panel</string>
     <string name="system_volume_panel_desc">Show system volume panel while adjusting volume with headset on</string>
     <string name="system_caption_style">System caption style</string>
@@ -258,7 +258,7 @@
     <string name="okay">Okay</string>
     <string name="properties">Properties</string>
     <string name="volume_boost">Volume boost</string>
-    <string name="volume_boost_desc">Boost audio volume up to 200%</string>
+    <string name="volume_boost_desc">Raise the volume up to 200%</string>
     <string name="open_audio">Open local audio</string>
     <string name="error_opening_audio">Can’t open this audio file</string>
     <string name="open_subtitle">Open local subtitle</string>
@@ -286,7 +286,7 @@
     <string name="control_buttons_alignment">Control buttons alignment</string>
     <string name="stop_player_session">Stop player session</string>
     <string name="background_play">Background play</string>
-    <string name="background_play_description">Play in background when tapped on home or screen is locked.</string>
+    <string name="background_play_description">Keep playing when you leave the app or lock the screen</string>
     <string name="loop_mode">Loop mode</string>
     <string name="loop_mode_off">Loop: Off</string>
     <string name="loop_mode_one">Loop: One</string>
@@ -294,7 +294,7 @@
     <string name="app_developer" translatable="false">anilbeesetti</string>
     <string name="by">by %1$s</string>
     <string name="libraries">Libraries</string>
-    <string name="github">Github</string>
+    <string name="github">GitHub</string>
     <string name="donate">Donate</string>
     <string name="error_opening_link">No app found to handle this link</string>
     <string name="support_the_developer_on">Support the developer on %1$s</string>
@@ -343,13 +343,13 @@
     <string name="crash_screen_restart">Restart the app</string>
     <string name="crash_screen_logcat">Logcat:</string>
     <string name="general_name">General</string>
-    <string name="general_description">User data options</string>
-    <string name="user_data">User data</string>
+    <string name="general_description">Theme, backup and reset</string>
+    <string name="user_data">Data</string>
     <string name="delete_thumbnail_cache">Delete thumbnail cache</string>
-    <string name="delete_thumbnail_cache_description">Delete all thumbnails cached in storage. Thumbnails will be generated again when media list is opened</string>
+    <string name="delete_thumbnail_cache_description">Remove saved thumbnails. They are created again when needed</string>
     <string name="delete_thumbnail_cache_confirmation">Are you sure you want to delete all thumbnails?</string>
-    <string name="reset_settings">Reset settings</string>
-    <string name="reset_settings_description">Reset all settings to their default state</string>
+    <string name="reset_settings">Reset all settings</string>
+    <string name="reset_settings_description">Return every setting to its default</string>
     <string name="reset_settings_confirmation">Are you sure you want to reset all settings to their default state?</string>
     <string name="reset">Reset</string>
     <string name="delay">Delay</string>
@@ -367,7 +367,7 @@
     <string name="watch_history_turned_off">Watch history is turned off</string>
     <string name="no_watch_history">No watch history</string>
     <string name="watch_history">Watch history</string>
-    <string name="watch_history_desc">Keep a record of videos you watch</string>
+    <string name="watch_history_desc">Remember the videos you watch</string>
     <string name="network_watch_history">Network watch history</string>
     <string name="network_watch_history_desc">Include video played over the network in watch history.</string>
     <string name="clear_all">Clear all</string>
@@ -611,4 +611,11 @@
     <string name="hlg" translatable="false">HLG</string>
     <string name="sdr">SDR</string>
     <string name="hdr_playback">HDR playback</string>
+    <string name="video_player">Video player</string>
+    <string name="video_player_description">Playback, gestures, audio, subtitles and library</string>
+    <string name="music_player">Music player</string>
+    <string name="music_player_description">Headphones and silence</string>
+    <string name="skip_silence">Skip silence</string>
+    <string name="skip_silence_desc">Jump over silent parts in songs and podcasts</string>
+    <string name="about_credits">Triplay is free software under the GNU General Public License v3.0. Videos are built on NextPlayer by Anil Beesetti, and Online uses NewPipeExtractor by the NewPipe team.</string>
 </resources>

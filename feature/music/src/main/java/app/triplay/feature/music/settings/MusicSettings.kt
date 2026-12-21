@@ -1,0 +1,73 @@
+package app.triplay.feature.music.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class MusicSettingsState(
+    val pauseOnHeadsetDisconnect: Boolean = true,
+    val skipSilence: Boolean = false,
+)
+
+/** Settings of the music player, kept in the app's private storage. */
+object MusicSettings {
+
+    private const val PREFS_NAME = "music_settings"
+    private const val KEY_PAUSE_ON_HEADSET = "pause_on_headset_disconnect"
+    private const val KEY_SKIP_SILENCE = "skip_silence"
+
+    private val stateInternal = MutableStateFlow(value = MusicSettingsState())
+    val state: StateFlow<MusicSettingsState> = stateInternal.asStateFlow()
+
+    private var preferences: SharedPreferences? = null
+
+    @Synchronized
+    fun initialize(context: Context) {
+        if (preferences != null) return
+        val saved = context.applicationContext.getSharedPreferences(
+            PREFS_NAME,
+            Context.MODE_PRIVATE,
+        )
+        preferences = saved
+        stateInternal.value = MusicSettingsState(
+            pauseOnHeadsetDisconnect = saved.getBoolean(
+                KEY_PAUSE_ON_HEADSET,
+                true,
+            ),
+            skipSilence = saved.getBoolean(
+                KEY_SKIP_SILENCE,
+                false,
+            ),
+        )
+    }
+
+    fun setPauseOnHeadsetDisconnect(context: Context, enabled: Boolean) {
+        update(context) { it.copy(pauseOnHeadsetDisconnect = enabled) }
+    }
+
+    fun setSkipSilence(context: Context, enabled: Boolean) {
+        update(context) { it.copy(skipSilence = enabled) }
+    }
+
+    fun reset(context: Context) {
+        update(context) { MusicSettingsState() }
+    }
+
+    private fun update(context: Context, transform: (MusicSettingsState) -> MusicSettingsState) {
+        initialize(context)
+        val updated = transform(stateInternal.value)
+        stateInternal.value = updated
+        preferences?.edit()
+            ?.putBoolean(
+                KEY_PAUSE_ON_HEADSET,
+                updated.pauseOnHeadsetDisconnect,
+            )
+            ?.putBoolean(
+                KEY_SKIP_SILENCE,
+                updated.skipSilence,
+            )
+            ?.apply()
+    }
+}

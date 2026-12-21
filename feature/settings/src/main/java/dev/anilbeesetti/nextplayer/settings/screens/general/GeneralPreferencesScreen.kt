@@ -25,9 +25,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.triplay.feature.music.settings.MusicSettings
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.CancelButton
 import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
@@ -43,12 +45,16 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun GeneralPreferencesScreen(viewModel: GeneralPreferencesViewModel) {
+fun GeneralPreferencesScreen(
+    viewModel: GeneralPreferencesViewModel,
+    onAppearanceClick: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     GeneralPreferencesScreenContent(
         state = state,
         onAction = viewModel::onAction,
+        onAppearanceClick = onAppearanceClick,
     )
 }
 
@@ -60,7 +66,9 @@ fun GeneralPreferencesScreen(viewModel: GeneralPreferencesViewModel) {
 private fun GeneralPreferencesScreenContent(
     state: GeneralPreferencesUiState,
     onAction: (GeneralPreferencesUiEvent) -> Unit,
+    onAppearanceClick: () -> Unit,
 ) {
+    val context = LocalContext.current
     var includeNetworkConnections by rememberSaveable { mutableStateOf(false) }
     val exportDocument = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
@@ -109,6 +117,18 @@ private fun GeneralPreferencesScreenContent(
                 .padding(horizontal = 16.dp),
         ) {
             if (state.isBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Column(
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                ClickablePreferenceItem(
+                    title = stringResource(id = R.string.appearance_name),
+                    description = stringResource(id = R.string.appearance_description),
+                    icon = NextIcons.Appearance,
+                    onClick = onAppearanceClick,
+                    isFirstItem = true,
+                    isLastItem = true,
+                )
+            }
             ListSectionTitle(text = stringResource(id = R.string.user_data))
             Column(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -242,6 +262,7 @@ private fun GeneralPreferencesScreenContent(
                             TextButton(
                                 onClick = {
                                     onAction(GeneralPreferencesUiEvent.ResetSettings)
+                                    MusicSettings.reset(context)
                                     onAction(GeneralPreferencesUiEvent.ShowDialog(value = null))
                                 },
                             ) { Text(text = stringResource(R.string.reset)) }

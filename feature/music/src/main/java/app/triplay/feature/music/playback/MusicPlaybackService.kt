@@ -13,12 +13,19 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.triplay.feature.music.R
+import app.triplay.feature.music.settings.MusicSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /** Plays music in the background. Kept separate from the video player's own service. */
 @OptIn(UnstableApi::class)
 class MusicPlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
         super.onCreate()
@@ -43,6 +50,14 @@ class MusicPlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
+
+        MusicSettings.initialize(this)
+        serviceScope.launch {
+            MusicSettings.state.collect { settings ->
+                player.setHandleAudioBecomingNoisy(settings.pauseOnHeadsetDisconnect)
+                player.skipSilenceEnabled = settings.skipSilence
+            }
+        }
 
         val sessionBuilder = MediaSession.Builder(
             this,
@@ -71,6 +86,7 @@ class MusicPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        serviceScope.cancel()
         mediaSession?.run {
             player.release()
             release()

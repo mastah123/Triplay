@@ -19,17 +19,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.anilbeesetti.nextplayer.core.model.ThumbnailGenerationStrategy
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
 import dev.anilbeesetti.nextplayer.core.ui.components.ListSectionTitle
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
-import dev.anilbeesetti.nextplayer.core.ui.components.PreferenceSlider
 import dev.anilbeesetti.nextplayer.core.ui.components.PreferenceSwitch
 import dev.anilbeesetti.nextplayer.core.ui.components.WatchHistoryConfirmationDialog
 import dev.anilbeesetti.nextplayer.core.ui.components.rememberRestorableFocusState
@@ -38,7 +35,6 @@ import dev.anilbeesetti.nextplayer.core.ui.components.restorableFocusItem
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusDown
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
-import kotlin.math.roundToInt
 
 @Composable
 fun MediaLibraryPreferencesScreen(viewModel: MediaLibraryPreferencesViewModel) {
@@ -93,55 +89,6 @@ private fun MediaLibraryPreferencesScreenContent(
                 .padding(paddingValues = innerPadding)
                 .padding(horizontal = 16.dp),
         ) {
-            ListSectionTitle(text = stringResource(id = R.string.media_library))
-            Column(
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                PreferenceSwitch(
-                    modifier = Modifier.restorableFocusItem(
-                        state = focusState,
-                        key = "mark_last_played",
-                    ),
-                    title = stringResource(id = R.string.mark_last_played_media),
-                    description = stringResource(
-                        id = R.string.mark_last_played_media_desc,
-                    ),
-                    icon = NextIcons.Check,
-                    isChecked = preferences.markLastPlayedMedia,
-                    onClick = {
-                        onAction(MediaLibraryPreferencesUiEvent.ToggleMarkLastPlayedMedia)
-                    },
-                    isFirstItem = true,
-                    isLastItem = false,
-                )
-                PreferenceSlider(
-                    modifier = Modifier.restorableFocusItem(
-                        state = focusState,
-                        key = "mark_new_media",
-                    ),
-                    title = stringResource(id = R.string.mark_new_media),
-                    description = if (preferences.newVideoThresholdDays == 0) {
-                        stringResource(id = R.string.off)
-                    } else {
-                        pluralStringResource(
-                            id = R.plurals.days_count,
-                            preferences.newVideoThresholdDays,
-                            preferences.newVideoThresholdDays,
-                        )
-                    },
-                    icon = NextIcons.Update,
-                    value = preferences.newVideoThresholdDays.toFloat(),
-                    valueRange = 0f..30f,
-                    steps = 29,
-                    onValueChange = {
-                        onAction(
-                            MediaLibraryPreferencesUiEvent.UpdateNewVideoThreshold(it.roundToInt()),
-                        )
-                    },
-                    isLastItem = true,
-                )
-            }
-
             ListSectionTitle(text = stringResource(id = R.string.scan))
             Column(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -174,48 +121,6 @@ private fun MediaLibraryPreferencesScreenContent(
                     icon = NextIcons.History,
                     isChecked = !preferences.isHistoryPaused,
                     onClick = { enableHistoryConfirmation = preferences.isHistoryPaused },
-                    isFirstItem = true,
-                )
-                PreferenceSwitch(
-                    modifier = Modifier.restorableFocusItem(
-                        state = focusState,
-                        key = "network_watch_history",
-                    ),
-                    title = stringResource(id = R.string.network_watch_history),
-                    description = stringResource(id = R.string.network_watch_history_desc),
-                    icon = NextIcons.Network,
-                    enabled = !preferences.isHistoryPaused,
-                    isChecked = preferences.includeNetworkWatchHistory,
-                    onClick = {
-                        onAction(MediaLibraryPreferencesUiEvent.ToggleIncludeNetworkWatchHistory)
-                    },
-                    isLastItem = true,
-                )
-            }
-
-            ListSectionTitle(text = stringResource(id = R.string.thumbnail))
-            Column(
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                ClickablePreferenceItem(
-                    modifier = Modifier.restorableFocusItem(
-                        state = focusState,
-                        key = "thumbnail",
-                    ),
-                    title = stringResource(id = R.string.thumbnail_generation),
-                    description = when (preferences.thumbnailGenerationStrategy) {
-                        ThumbnailGenerationStrategy.FIRST_FRAME -> stringResource(
-                            id = R.string.first_frame,
-                        )
-
-                        ThumbnailGenerationStrategy.FRAME_AT_PERCENTAGE -> stringResource(
-                            R.string.frame_at_position,
-                        )
-
-                        ThumbnailGenerationStrategy.HYBRID -> stringResource(id = R.string.hybrid)
-                    },
-                    icon = NextIcons.Image,
-                    onClick = { onAction(MediaLibraryPreferencesUiEvent.OpenThumbnails) },
                     isFirstItem = true,
                     isLastItem = true,
                 )

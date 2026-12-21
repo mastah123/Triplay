@@ -12,6 +12,7 @@ import dev.anilbeesetti.nextplayer.settings.navigation.generalPreferencesEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.gesturePreferencesEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.librariesEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.mediaLibraryPreferencesEntry
+import dev.anilbeesetti.nextplayer.settings.navigation.musicPreferencesEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToAboutPreferences
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToAppearancePreferences
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToAudioPreferences
@@ -20,29 +21,26 @@ import dev.anilbeesetti.nextplayer.settings.navigation.navigateToGeneralPreferen
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToGesturePreferences
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToLibraries
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToMediaLibraryPreferencesScreen
+import dev.anilbeesetti.nextplayer.settings.navigation.navigateToMusicPreferences
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToPlayerPreferences
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToSubtitlePreferences
-import dev.anilbeesetti.nextplayer.settings.navigation.navigateToThumbnailPreferencesScreen
+import dev.anilbeesetti.nextplayer.settings.navigation.navigateToVideoPlayerSettings
 import dev.anilbeesetti.nextplayer.settings.navigation.playerPreferencesEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.settingsEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.subtitlePreferencesEntry
-import dev.anilbeesetti.nextplayer.settings.navigation.thumbnailPreferencesEntry
+import dev.anilbeesetti.nextplayer.settings.navigation.videoPlayerSettingsEntry
 
 fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>) {
     settingsEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
-        onItemClick = { setting ->
-            when (setting) {
-                Setting.APPEARANCE -> backStack.navigateToAppearancePreferences()
-                Setting.MEDIA_LIBRARY -> backStack.navigateToMediaLibraryPreferencesScreen()
-                Setting.PLAYER -> backStack.navigateToPlayerPreferences()
-                Setting.GESTURES -> backStack.navigateToGesturePreferences()
-                Setting.AUDIO -> backStack.navigateToAudioPreferences()
-                Setting.SUBTITLE -> backStack.navigateToSubtitlePreferences()
-                Setting.GENERAL -> backStack.navigateToGeneralPreferences()
-                Setting.ABOUT -> backStack.navigateToAboutPreferences()
-            }
-        },
+        onItemClick = backStack::openSetting,
+    )
+    videoPlayerSettingsEntry(
+        onNavigateUp = { backStack.removeLastIfNotRoot() },
+        onItemClick = backStack::openSetting,
+    )
+    musicPreferencesEntry(
+        onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
     appearancePreferencesEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
@@ -50,10 +48,6 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
     mediaLibraryPreferencesEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
         onFolderSettingClick = backStack::navigateToFolderPreferencesScreen,
-        onThumbnailSettingClick = backStack::navigateToThumbnailPreferencesScreen,
-    )
-    thumbnailPreferencesEntry(
-        onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
     folderPreferencesEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
@@ -72,6 +66,7 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
     )
     generalPreferencesEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
+        onAppearanceClick = backStack::navigateToAppearancePreferences,
     )
     aboutPreferencesEntry(
         onLibrariesClick = backStack::navigateToLibraries,
@@ -80,4 +75,18 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
     librariesEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
+}
+
+private fun NavBackStack<NavKey>.openSetting(setting: Setting) {
+    when (setting) {
+        Setting.VIDEO_PLAYER -> navigateToVideoPlayerSettings()
+        Setting.MUSIC_PLAYER -> navigateToMusicPreferences()
+        Setting.GENERAL -> navigateToGeneralPreferences()
+        Setting.ABOUT -> navigateToAboutPreferences()
+        Setting.PLAYER -> navigateToPlayerPreferences()
+        Setting.GESTURES -> navigateToGesturePreferences()
+        Setting.AUDIO -> navigateToAudioPreferences()
+        Setting.SUBTITLE -> navigateToSubtitlePreferences()
+        Setting.MEDIA_LIBRARY -> navigateToMediaLibraryPreferencesScreen()
+    }
 }
