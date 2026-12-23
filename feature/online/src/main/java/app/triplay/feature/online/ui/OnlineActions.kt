@@ -23,38 +23,37 @@ internal class OnlineActionHandler(
         service: OnlineService,
         siblings: List<OnlineItem>,
         onRemove: (() -> Unit)? = null,
-    ) =
-        ItemActions(
-            onPlayAudio = {
-                onPlay(
-                    item,
-                    service,
-                    false,
-                    siblings,
-                )
-            },
-            onPlayVideo = {
-                onPlay(
-                    item,
-                    service,
-                    true,
-                    siblings,
-                )
-            },
-            onDownloadAudio = {
-                onDownload(
-                    item,
-                    service,
-                    false,
-                )
-            },
-            onDownloadVideo = {
-                onDownload(
-                    item,
-                    service,
-                    true,
-                )
-            },
-            onRemove = onRemove,
-        )
+    ) = ItemActions(
+        onPlayAudio = {
+            onPlay(
+                item,
+                service,
+                false,
+                siblings,
+            )
+        },
+        onPlayVideo = {
+            onPlay(
+                item,
+                service,
+                true,
+                siblings,
+            )
+        },
+        onDownloadAudio = {
+            onDownload(
+                item,
+                service,
+                false,
+            )
+        },
+        onDownloadVideo = {
+            onDownload(
+                item,
+                service,
+                true,
+            )
+        },
+        onRemove = onRemove,
+    )
 }
