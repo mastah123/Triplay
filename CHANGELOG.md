@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-24
+
+### Fixed
+- Compile errors in the Online tab: the list used for auto next is now passed to the play actions.
+
 ## [0.9.0] - 2026-12-21
 
 ### Added

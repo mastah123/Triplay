@@ -18,13 +18,19 @@ internal class OnlineActionHandler(
     private val onPlay: (OnlineItem, OnlineService, Boolean, List<OnlineItem>) -> Unit,
     private val onDownload: (OnlineItem, OnlineService, Boolean) -> Unit,
 ) {
-    fun actionsFor(item: OnlineItem, service: OnlineService, onRemove: (() -> Unit)? = null) =
+    fun actionsFor(
+        item: OnlineItem,
+        service: OnlineService,
+        siblings: List<OnlineItem>,
+        onRemove: (() -> Unit)? = null,
+    ) =
         ItemActions(
             onPlayAudio = {
                 onPlay(
                     item,
                     service,
                     false,
+                    siblings,
                 )
             },
             onPlayVideo = {
@@ -32,6 +38,7 @@ internal class OnlineActionHandler(
                     item,
                     service,
                     true,
+                    siblings,
                 )
             },
             onDownloadAudio = {
