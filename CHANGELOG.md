@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-24
+
+### Fixed
+- The player not opening from the bottom bar, especially for online videos.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

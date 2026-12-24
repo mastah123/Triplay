@@ -2,11 +2,11 @@
 
 One Android app for your **videos**, your **music** and **online** streaming, in the spirit of all-in-one players like PLAYit. Free, open source, no ads, no accounts.
 
-![Version](https://img.shields.io/badge/version-0.12.0-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
+![Version](https://img.shields.io/badge/version-0.12.1-blue) ![License](https://img.shields.io/badge/license-GPL--3.0-green) ![Min SDK](https://img.shields.io/badge/minSdk-24-orange)
 
 ## Status
 
-Early development. Release 0.12.0 has a bottom bar with **Videos**, **Music**, **Online** and **More** (settings, vault, trash, history).
+Early development. Release 0.12.1 has a bottom bar with **Videos**, **Music**, **Online** and **More** (settings, vault, trash, history).
 
 | Release | Scope | State |
 |---|---|---|
@@ -28,6 +28,7 @@ Early development. Release 0.12.0 has a bottom bar with **Videos**, **Music**, *
 | 0.10.3 | Online lint fix | Done |
 | 0.11.0 | Up Next from recommendations | Done |
 | 0.12.0 | Online home feed and mood chips | Done |
+| 0.12.1 | Player opens from the bottom bar | Done |
 
 ## Features
 

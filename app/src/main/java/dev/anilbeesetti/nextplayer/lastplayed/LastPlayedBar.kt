@@ -28,18 +28,22 @@ fun LastPlayedBar() {
         MusicController.connect(context)
     }
 
-    val last = entry ?: return
-    val isLoadedInMusicPlayer = !last.isVideo && nowPlaying.hasMedia &&
-        nowPlaying.mediaId == last.mediaId
+    val playerRequested by MusicController.playerVisible.collectAsStateWithLifecycle()
+
+    val last = entry
+    val isLoadedInMusicPlayer = nowPlaying.hasMedia &&
+        (playerRequested || nowPlaying.mediaId == last?.mediaId)
     if (isLoadedInMusicPlayer) {
         MiniPlayer()
-    } else {
+    } else if (last != null) {
         ResumeBar(
             title = last.title,
             subtitle = last.subtitle,
             artworkUrl = last.artworkUrl,
             isVideo = last.isVideo,
             onResume = {
+                val usesMusicPlayer = !last.isVideo || last.onlineUrl != null
+                if (usesMusicPlayer) MusicController.setPlayerVisible(true)
                 scope.launch {
                     resumeLastPlayed(
                         context,
