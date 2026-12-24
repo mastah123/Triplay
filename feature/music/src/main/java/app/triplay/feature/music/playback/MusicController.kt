@@ -34,7 +34,6 @@ import kotlinx.coroutines.launch
 object MusicController {
 
     private const val TAG = "MusicController"
-    private const val HLS_MIME_TYPE = "application/x-mpegURL"
     private const val POSITION_SAVE_INTERVAL_MS = 5_000L
 
     private val stateInternal = MutableStateFlow(value = NowPlayingState())
@@ -45,6 +44,15 @@ object MusicController {
 
     private val endedInternal = MutableSharedFlow<PlaybackEnded>(extraBufferCapacity = 1)
     val ended: SharedFlow<PlaybackEnded> = endedInternal.asSharedFlow()
+
+    private val playerInternal = MutableStateFlow<Player?>(value = null)
+    val player: StateFlow<Player?> = playerInternal.asStateFlow()
+
+    private val playerVisibleInternal = MutableStateFlow(value = false)
+    val playerVisible: StateFlow<Boolean> = playerVisibleInternal.asStateFlow()
+
+    private val pictureInPictureInternal = MutableStateFlow(value = false)
+    val inPictureInPicture: StateFlow<Boolean> = pictureInPictureInternal.asStateFlow()
 
     private val pendingActions = mutableListOf<(MediaController) -> Unit>()
     private var controller: MediaController? = null
@@ -111,48 +119,31 @@ object MusicController {
         }
     }
 
-    /** Plays one online stream. [pageUrl] and [serviceName] let the app find it again later. */
-    fun playRemote(
-        url: String,
-        isHls: Boolean,
-        title: String,
-        artist: String,
-        artworkUrl: String?,
-        pageUrl: String? = null,
-        serviceName: String? = null,
-        startPositionMs: Long = 0L,
-    ) {
-        val extras = Bundle().apply {
-            putString(
-                MusicItemExtras.URI,
-                url,
-            )
-            pageUrl?.let {
-                putString(
-                    MusicItemExtras.ONLINE_URL,
-                    it,
-                )
-            }
-            serviceName?.let {
-                putString(
-                    MusicItemExtras.ONLINE_SERVICE,
-                    it,
-                )
-            }
-        }
+    /** Plays an online item, as video when [videoHeight] is given. */
+    fun playRemote(stream: RemoteStream, videoHeight: Int?, startPositionMs: Long = 0L) {
+        if (videoHeight != null) setPlayerVisible(true)
         startSingle(
-            item = buildItem(
-                mediaId = url,
-                uri = url,
-                title = title,
-                artist = artist,
-                album = null,
-                artworkUrl = artworkUrl,
-                extras = extras,
-                isHls = isHls,
-            ),
+            item = stream.toMediaItem(videoHeight),
             startPositionMs = startPositionMs,
         )
+    }
+
+    /** Switches the current online item between audio and a video quality, keeping the position. */
+    fun setVideoHeight(height: Int?) = runWhenConnected { player ->
+        val item = player.currentMediaItem ?: return@runWhenConnected
+        player.setMediaItem(
+            item.withVideoHeight(height),
+            player.currentPosition,
+        )
+        player.prepare()
+    }
+
+    fun setPlayerVisible(visible: Boolean) {
+        playerVisibleInternal.value = visible
+    }
+
+    fun setInPictureInPicture(active: Boolean) {
+        pictureInPictureInternal.value = active
     }
 
     /** Plays one file or library song, for example to resume it where it stopped. */
@@ -173,7 +164,6 @@ object MusicController {
                 album = null,
                 artworkUrl = artworkUrl,
                 extras = bundleOf(MusicItemExtras.URI to uri),
-                isHls = false,
             ),
             startPositionMs = startPositionMs,
         )
@@ -263,6 +253,7 @@ object MusicController {
             return
         }
         controller = readyController
+        playerInternal.value = readyController
         readyController.addListener(playerListener)
         publishState(readyController)
         publishQueue(readyController)
@@ -282,6 +273,8 @@ object MusicController {
             currentIndex = player.currentMediaItemIndex,
             shuffleEnabled = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
+            videoHeight = item?.videoHeight(),
+            videoHeights = item?.videoHeights().orEmpty(),
         )
     }
 
@@ -340,7 +333,7 @@ object MusicController {
         LastPlayed.recordAudio(
             context,
             LastPlayedEntry(
-                isVideo = false,
+                isVideo = item.videoHeight() != null,
                 mediaId = item.mediaId,
                 uri = extras?.getString(MusicItemExtras.URI),
                 title = item.mediaMetadata.title?.toString().orEmpty(),
@@ -372,7 +365,6 @@ object MusicController {
         album = song.album,
         artworkUrl = song.artworkUri.toString(),
         extras = bundleOf(MusicItemExtras.URI to song.uri.toString()),
-        isHls = false,
     )
 
     private fun buildItem(
@@ -383,7 +375,6 @@ object MusicController {
         album: String?,
         artworkUrl: String?,
         extras: Bundle,
-        isHls: Boolean,
     ): MediaItem {
         val builder = MediaItem.Builder()
             .setMediaId(mediaId)
@@ -397,7 +388,6 @@ object MusicController {
                     .setExtras(extras)
                     .build(),
             )
-        if (isHls) builder.setMimeType(HLS_MIME_TYPE)
         return builder.build()
     }
 }

@@ -8,12 +8,14 @@ import android.net.Uri
 import android.util.Log
 import app.triplay.feature.music.lastplayed.LastPlayed
 import app.triplay.feature.music.playback.MusicController
-import app.triplay.feature.music.playback.StreamHttp
+import app.triplay.feature.music.playback.RemoteStream
+import app.triplay.feature.music.playback.VideoVariant
+import app.triplay.feature.music.playback.defaultVideoHeight
 import app.triplay.feature.music.util.showMessage
 import app.triplay.feature.online.R
 import app.triplay.feature.online.data.OnlineDownloads
 import app.triplay.feature.online.data.OnlineHistory
-import app.triplay.feature.online.data.StreamOption
+import app.triplay.feature.online.data.PlaybackStreams
 import app.triplay.feature.online.data.StreamResolver
 import app.triplay.feature.online.model.DownloadRecord
 import app.triplay.feature.online.model.OnlineItem
@@ -22,28 +24,59 @@ import kotlinx.coroutines.CancellationException
 
 private const val TAG = "OnlinePlayback"
 private const val PLAYER_ACTIVITY = "dev.anilbeesetti.nextplayer.feature.player.PlayerActivity"
-private const val HLS_MIME_TYPE = "application/x-mpegURL"
 private const val VIDEO_MIME_TYPE = "video/*"
 
-/** Plays the item's sound in the background music player. */
+/** Plays the item's sound in the shared player. */
 internal suspend fun playOnlineAudio(
     context: Context,
     service: OnlineService,
     item: OnlineItem,
     startPositionMs: Long = 0L,
     siblings: List<OnlineItem> = emptyList(),
+) = playOnline(
+    context = context,
+    service = service,
+    item = item,
+    asVideo = false,
+    startPositionMs = startPositionMs,
+    siblings = siblings,
+)
+
+/** Plays the item's video in the shared player. */
+internal suspend fun playOnlineVideo(
+    context: Context,
+    service: OnlineService,
+    item: OnlineItem,
+    siblings: List<OnlineItem> = emptyList(),
+) = playOnline(
+    context = context,
+    service = service,
+    item = item,
+    asVideo = true,
+    startPositionMs = 0L,
+    siblings = siblings,
+)
+
+private suspend fun playOnline(
+    context: Context,
+    service: OnlineService,
+    item: OnlineItem,
+    asVideo: Boolean,
+    startPositionMs: Long,
+    siblings: List<OnlineItem>,
 ) {
-    val stream = resolveStream(context) {
-        StreamResolver.resolveAudio(
+    val streams = resolveStream(context) {
+        StreamResolver.resolvePlayback(
             service,
             item.url,
         )
-    }
-        ?: return
-    startAudioStream(
+    } ?: return
+    if (asVideo && streams.videos.isEmpty()) context.showMessage(R.string.online_no_video)
+    startOnlineStream(
         item = item,
         service = service,
-        stream = stream,
+        streams = streams,
+        asVideo = asVideo,
         startPositionMs = startPositionMs,
     )
     OnlineAutoNext.remember(
@@ -54,63 +87,40 @@ internal suspend fun playOnlineAudio(
     )
 }
 
-/** Hands a resolved audio stream to the music player and notes it in the history. */
-internal fun startAudioStream(
+/** Hands resolved streams to the shared player and notes the item in the history. */
+internal fun startOnlineStream(
     item: OnlineItem,
     service: OnlineService,
-    stream: StreamOption,
+    streams: PlaybackStreams,
+    asVideo: Boolean,
     startPositionMs: Long,
 ) {
-    MusicController.playRemote(
-        url = stream.url,
-        isHls = stream.isHls,
+    val stream = RemoteStream(
+        audioUrl = streams.audio.url,
+        audioIsHls = streams.audio.isHls,
+        variants = streams.videos.map {
+            VideoVariant(
+                height = it.height,
+                url = it.url,
+                isHls = it.isHls,
+                needsAudio = it.videoOnly,
+            )
+        },
         title = item.title,
         artist = item.uploader,
         artworkUrl = item.thumbnailUrl,
         pageUrl = item.url,
         serviceName = service.name,
+    )
+    MusicController.playRemote(
+        stream = stream,
+        videoHeight = if (asVideo) defaultVideoHeight(streams.videos.map { it.height }) else null,
         startPositionMs = startPositionMs,
     )
     OnlineHistory.record(
         item,
         service,
     )
-}
-
-/** Opens the item in the video player. */
-internal suspend fun playOnlineVideo(context: Context, service: OnlineService, item: OnlineItem) {
-    val stream = resolveStream(
-        context = context,
-        missingMessage = R.string.online_no_video,
-    ) {
-        StreamResolver.resolveVideo(
-            service,
-            item.url,
-        )
-    } ?: return
-
-    val started = openVideoPlayer(
-        context = context,
-        uri = Uri.parse(stream.url),
-        mimeType = if (stream.isHls) HLS_MIME_TYPE else VIDEO_MIME_TYPE,
-        title = item.title,
-        sendHeaders = true,
-    )
-    if (started) {
-        OnlineHistory.record(
-            item,
-            service,
-        )
-        LastPlayed.recordVideo(
-            context = context,
-            uri = null,
-            title = item.title,
-            subtitle = item.uploader,
-            artworkUrl = item.thumbnailUrl,
-            onlineUrl = item.url,
-            onlineService = service.name,
-        )
-    }
 }
 
 /** Saves the item's audio or video to the device through the system download manager. */
@@ -164,7 +174,6 @@ internal fun playDownload(context: Context, record: DownloadRecord) {
             uri = uri,
             mimeType = VIDEO_MIME_TYPE,
             title = record.title,
-            sendHeaders = false,
         )
         if (started) {
             LastPlayed.recordVideo(
@@ -192,7 +201,6 @@ private fun openVideoPlayer(
     uri: Uri,
     mimeType: String,
     title: String,
-    sendHeaders: Boolean,
 ): Boolean {
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setClassName(
@@ -208,15 +216,6 @@ private fun openVideoPlayer(
             "title",
             title,
         )
-        if (sendHeaders) {
-            putExtra(
-                "headers",
-                arrayOf(
-                    "User-Agent",
-                    StreamHttp.USER_AGENT,
-                ),
-            )
-        }
     }
     return try {
         context.startActivity(intent)
@@ -232,11 +231,11 @@ private fun openVideoPlayer(
     }
 }
 
-private suspend fun resolveStream(
+private suspend fun <T : Any> resolveStream(
     context: Context,
     missingMessage: Int = R.string.online_stream_failed,
-    resolve: suspend () -> StreamOption?,
-): StreamOption? {
+    resolve: suspend () -> T?,
+): T? {
     val stream = try {
         resolve()
     } catch (exception: CancellationException) {

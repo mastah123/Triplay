@@ -42,6 +42,36 @@ internal object StreamResolver {
             pickBestVideo(options)
         }
 
+    /** The audio stream and every video quality, from a single page load. */
+    suspend fun resolvePlayback(service: OnlineService, url: String): PlaybackStreams? =
+        withContext(Dispatchers.IO) {
+            val info = loadInfo(
+                service,
+                url,
+            )
+            val hls = hlsOption(info)
+            val audio = info.audioStreams.mapNotNull {
+                it.toOption(
+                    bitrate = it.averageBitrate,
+                    height = 0,
+                )
+            }
+            val videos = (info.videoStreams + info.videoOnlyStreams).mapNotNull {
+                it.toOption(
+                    bitrate = 0,
+                    height = it.height,
+                )?.copy(videoOnly = it.isVideoOnly)
+            }
+            val bestAudio = pickBestAudio(audio + listOfNotNull(hls))
+                ?: videos.filterNot { it.videoOnly }.minByOrNull { it.height }
+                ?: return@withContext null
+            val playable = videos.filter { !it.videoOnly || audio.isNotEmpty() }
+            PlaybackStreams(
+                audio = bestAudio,
+                videos = pickVideoOptions(playable + listOfNotNull(hls)),
+            )
+        }
+
     /** A direct (non-HLS) stream that can be saved to a file, or null if there is none. */
     suspend fun resolveDownload(
         service: OnlineService,

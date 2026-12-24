@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-24
+
+### Added
+- Online videos play in the same player as music, with a mini player and background play.
+- Audio and video switch, and a video quality menu (720p by default).
+- Picture-in-picture for online videos.
+- Manual test checklist in `docs/TESTING.md`.
+
+### Changed
+- Online videos no longer open in the separate video player.
+
 ## [0.9.2] - 2026-12-24
 
 ### Fixed

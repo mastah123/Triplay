@@ -51,4 +51,8 @@
         <item quantity="one">%1$d album</item>
         <item quantity="other">%1$d albums</item>
     </plurals>
+    <string name="music_mode_audio">Audio</string>
+    <string name="music_mode_video">Video</string>
+    <string name="music_quality_height">%1$dp</string>
+    <string name="music_quality_auto">Auto</string>
 </resources>

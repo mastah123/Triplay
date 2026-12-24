@@ -37,6 +37,8 @@
         tools:targetApi="s">
         <activity
             android:name=".MainActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:supportsPictureInPicture="true"
             android:banner="@drawable/tv_banner"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">

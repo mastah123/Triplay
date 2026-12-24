@@ -16,6 +16,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +38,10 @@ internal fun NowPlayingSheet(state: NowPlayingState, onDismiss: () -> Unit) {
     val queue by MusicController.queue.collectAsStateWithLifecycle()
     var showQueue by rememberSaveable { mutableStateOf(value = false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -52,6 +56,12 @@ internal fun NowPlayingSheet(state: NowPlayingState, onDismiss: () -> Unit) {
                 QueueList(
                     queue = queue,
                     currentIndex = state.currentIndex,
+                )
+            } else if (state.isVideo) {
+                VideoSurface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(ratio = 16f / 9f),
                 )
             } else {
                 ArtworkImage(
@@ -76,6 +86,7 @@ internal fun NowPlayingSheet(state: NowPlayingState, onDismiss: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(8.dp))
+            if (state.videoHeights.isNotEmpty()) VideoModeControls(state = state)
             PlaybackProgress(state = state)
             PlaybackControls(state = state)
             Row(modifier = Modifier.fillMaxWidth()) {

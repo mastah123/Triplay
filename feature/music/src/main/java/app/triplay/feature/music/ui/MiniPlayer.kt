@@ -2,9 +2,6 @@ package app.triplay.feature.music.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.playback.MusicController
 
@@ -12,18 +9,19 @@ import app.triplay.feature.music.playback.MusicController
 @Composable
 fun MiniPlayer() {
     val nowPlaying by MusicController.state.collectAsStateWithLifecycle()
-    var showSheet by rememberSaveable { mutableStateOf(value = false) }
+    val showSheet by MusicController.playerVisible.collectAsStateWithLifecycle()
+    val inPictureInPicture by MusicController.inPictureInPicture.collectAsStateWithLifecycle()
 
     if (nowPlaying.hasMedia) {
         NowPlayingBar(
             state = nowPlaying,
-            onClick = { showSheet = true },
+            onClick = { MusicController.setPlayerVisible(true) },
         )
     }
-    if (showSheet && nowPlaying.hasMedia) {
+    if (showSheet && nowPlaying.hasMedia && !inPictureInPicture) {
         NowPlayingSheet(
             state = nowPlaying,
-            onDismiss = { showSheet = false },
+            onDismiss = { MusicController.setPlayerVisible(false) },
         )
     }
 }

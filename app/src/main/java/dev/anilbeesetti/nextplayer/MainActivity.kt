@@ -61,6 +61,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
+import app.triplay.feature.music.ui.VideoPictureInPicture
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import dev.anilbeesetti.nextplayer.core.common.extensions.isTelevision
 import dev.anilbeesetti.nextplayer.core.common.service.system.SystemService
@@ -253,6 +254,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
+                VideoPictureInPicture()
             }
         }
     }

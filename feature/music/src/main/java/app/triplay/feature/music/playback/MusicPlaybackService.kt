@@ -39,7 +39,7 @@ class MusicPlaybackService : MediaSessionService() {
             ),
         )
         val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(mediaSourceFactory)
+            .setMediaSourceFactory(MergedAudioSourceFactory(mediaSourceFactory))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

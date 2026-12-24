@@ -65,9 +65,10 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
             launchResolving(item) {
                 if (asVideo) {
                     playOnlineVideo(
-                        context,
-                        service,
-                        item,
+                        context = context,
+                        service = service,
+                        item = item,
+                        siblings = siblings,
                     )
                 } else {
                     playOnlineAudio(

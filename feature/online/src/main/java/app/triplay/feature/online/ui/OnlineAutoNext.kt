@@ -76,8 +76,8 @@ internal object OnlineAutoNext {
     }
 
     private suspend fun start(item: OnlineItem): Boolean {
-        val stream = try {
-            StreamResolver.resolveAudio(
+        val streams = try {
+            StreamResolver.resolvePlayback(
                 service,
                 item.url,
             )
@@ -91,10 +91,11 @@ internal object OnlineAutoNext {
             )
             null
         } ?: return false
-        startAudioStream(
+        startOnlineStream(
             item = item,
             service = service,
-            stream = stream,
+            streams = streams,
+            asVideo = MusicController.state.value.isVideo,
             startPositionMs = 0L,
         )
         return true

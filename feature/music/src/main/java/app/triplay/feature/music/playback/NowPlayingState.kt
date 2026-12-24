@@ -12,7 +12,12 @@ data class NowPlayingState(
     val currentIndex: Int = 0,
     val shuffleEnabled: Boolean = false,
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
+    val videoHeight: Int? = null,
+    val videoHeights: List<Int> = emptyList(),
 ) {
     val hasMedia: Boolean
         get() = mediaId != null
+
+    val isVideo: Boolean
+        get() = videoHeight != null
 }
