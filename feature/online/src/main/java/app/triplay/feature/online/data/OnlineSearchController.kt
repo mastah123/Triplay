@@ -3,7 +3,6 @@ package app.triplay.feature.online.data
 import android.util.Log
 import app.triplay.feature.online.model.OnlineItem
 import app.triplay.feature.online.model.OnlineService
-import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.Page
-import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 
 internal enum class OnlineError { NETWORK, BLOCKED, UNKNOWN }
 
@@ -122,11 +120,7 @@ internal object OnlineSearchController {
             "Online request failed",
             exception,
         )
-        val error = when (exception) {
-            is ReCaptchaException -> OnlineError.BLOCKED
-            is IOException -> OnlineError.NETWORK
-            else -> OnlineError.UNKNOWN
-        }
+        val error = exception.toOnlineError()
         stateInternal.update {
             it.copy(
                 isLoading = false,

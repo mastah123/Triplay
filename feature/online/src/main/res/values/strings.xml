@@ -16,6 +16,15 @@
     <string name="online_stream_failed">Couldn\'t get a playable stream</string>
     <string name="online_no_video">No video stream available. Try playing audio instead.</string>
     <string name="online_player_missing">The video player could not be opened</string>
+    <string name="online_tab_home">Home</string>
+    <string name="online_chip_all">All</string>
+    <string name="online_chip_pop">Pop</string>
+    <string name="online_chip_hip_hop">Hip-hop</string>
+    <string name="online_chip_rnb">R&amp;B</string>
+    <string name="online_chip_gospel">Gospel</string>
+    <string name="online_chip_afrobeats">Afrobeats</string>
+    <string name="online_chip_chill">Chill</string>
+    <string name="online_chip_workout">Workout</string>
     <string name="online_tab_search">Search</string>
     <string name="online_tab_history">History</string>
     <string name="online_tab_downloads">Downloads</string>

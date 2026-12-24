@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+### Added
+- Online Home tab with a mix from your history and trending music.
+- Mood and genre chips, and pull to refresh.
+
+### Changed
+- The Online tab opens on Home.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added

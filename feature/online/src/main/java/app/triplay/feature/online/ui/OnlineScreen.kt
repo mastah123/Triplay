@@ -4,8 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import app.triplay.feature.online.model.OnlineItem
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnlineScreen(networkContent: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -38,7 +40,7 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
     val state by OnlineSearchController.state.collectAsStateWithLifecycle()
     val history by OnlineHistory.state.collectAsStateWithLifecycle()
     val downloads by OnlineDownloads.state.collectAsStateWithLifecycle()
-    var section by rememberSaveable { mutableStateOf(value = OnlineSection.SEARCH) }
+    var section by rememberSaveable { mutableStateOf(value = OnlineSection.HOME) }
     var resolvingUrl by remember { mutableStateOf<String?>(value = null) }
 
     LaunchedEffect(key1 = Unit) {
@@ -102,7 +104,10 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
                 .statusBarsPadding()
                 .padding(bottom = LocalNavigationBottomPadding.current),
         ) {
-            PrimaryTabRow(selectedTabIndex = section.ordinal) {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = section.ordinal,
+                edgePadding = 0.dp,
+            ) {
                 OnlineSection.entries.forEach { entry ->
                     Tab(
                         selected = entry == section,
@@ -113,6 +118,8 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
             }
             Column(modifier = Modifier.weight(weight = 1f)) {
                 when (section) {
+                    OnlineSection.HOME -> HomeFeed(handler = handler)
+
                     OnlineSection.SEARCH -> {
                         OnlineSearchBar(
                             service = state.service,

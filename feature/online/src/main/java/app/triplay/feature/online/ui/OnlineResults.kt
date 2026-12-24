@@ -70,7 +70,7 @@ internal fun OnlineResults(state: SearchUiState, handler: OnlineActionHandler) {
 }
 
 @StringRes
-private fun errorMessage(error: OnlineError?): Int = when (error) {
+internal fun errorMessage(error: OnlineError?): Int = when (error) {
     OnlineError.NETWORK -> R.string.online_error_network
     OnlineError.BLOCKED -> R.string.online_error_blocked
     else -> R.string.online_error_unknown
