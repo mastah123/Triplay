@@ -196,12 +196,7 @@ internal fun playDownload(context: Context, record: DownloadRecord) {
     }
 }
 
-private fun openVideoPlayer(
-    context: Context,
-    uri: Uri,
-    mimeType: String,
-    title: String,
-): Boolean {
+private fun openVideoPlayer(context: Context, uri: Uri, mimeType: String, title: String): Boolean {
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setClassName(
             context.packageName,
