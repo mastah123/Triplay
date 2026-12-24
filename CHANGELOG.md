@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+
+### Fixed
+- Compile error in the watch history list.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

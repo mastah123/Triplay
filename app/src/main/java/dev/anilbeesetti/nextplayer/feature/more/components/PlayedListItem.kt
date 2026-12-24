@@ -2,8 +2,6 @@ package dev.anilbeesetti.nextplayer.feature.more.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -16,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import app.triplay.feature.music.history.PlayedEntry
 import coil3.compose.AsyncImage
 import dev.anilbeesetti.nextplayer.core.ui.R
+import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 
 /** A song or online item in the watch history. */
 @Composable
@@ -46,7 +45,7 @@ internal fun PlayedListItem(entry: PlayedEntry, onClick: () -> Unit, onRemove: (
         trailingContent = {
             IconButton(onClick = onRemove) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = NextIcons.Close,
                     contentDescription = stringResource(R.string.remove_from_history),
                 )
             }
