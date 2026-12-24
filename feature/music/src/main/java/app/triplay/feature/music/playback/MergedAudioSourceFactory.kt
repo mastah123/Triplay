@@ -8,9 +8,8 @@ import androidx.media3.exoplayer.source.MergingMediaSource
 
 /** Joins a picture-only video stream with its separate audio stream. */
 @OptIn(UnstableApi::class)
-internal class MergedAudioSourceFactory(
-    private val delegate: MediaSource.Factory,
-) : MediaSource.Factory by delegate {
+internal class MergedAudioSourceFactory(private val delegate: MediaSource.Factory) :
+    MediaSource.Factory by delegate {
 
     override fun createMediaSource(mediaItem: MediaItem): MediaSource {
         val source = delegate.createMediaSource(mediaItem)
