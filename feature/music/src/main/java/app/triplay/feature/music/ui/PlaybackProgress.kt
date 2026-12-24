@@ -8,6 +8,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,19 +24,8 @@ private const val POSITION_POLL_INTERVAL_MS = 500L
 
 @Composable
 internal fun PlaybackProgress(state: NowPlayingState) {
-    var positionMs by remember { mutableLongStateOf(value = 0L) }
+    var positionMs by rememberPlaybackPosition(state)
     var draggedPosition by remember { mutableStateOf<Float?>(value = null) }
-
-    LaunchedEffect(
-        state.mediaId,
-        state.isPlaying,
-    ) {
-        positionMs = MusicController.currentPositionMs()
-        while (state.isPlaying) {
-            delay(POSITION_POLL_INTERVAL_MS)
-            positionMs = MusicController.currentPositionMs()
-        }
-    }
 
     val durationMs = state.durationMs.coerceAtLeast(1L)
     val shownPosition = draggedPosition ?: positionMs
@@ -70,4 +60,21 @@ internal fun PlaybackProgress(state: NowPlayingState) {
             style = MaterialTheme.typography.labelMedium,
         )
     }
+}
+
+/** The playing position, refreshed while the item plays. */
+@Composable
+internal fun rememberPlaybackPosition(state: NowPlayingState): MutableLongState {
+    val position = remember { mutableLongStateOf(value = 0L) }
+    LaunchedEffect(
+        state.mediaId,
+        state.isPlaying,
+    ) {
+        position.longValue = MusicController.currentPositionMs()
+        while (state.isPlaying) {
+            delay(POSITION_POLL_INTERVAL_MS)
+            position.longValue = MusicController.currentPositionMs()
+        }
+    }
+    return position
 }

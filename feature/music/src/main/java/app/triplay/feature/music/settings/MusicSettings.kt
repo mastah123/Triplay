@@ -2,6 +2,7 @@ package app.triplay.feature.music.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.triplay.feature.music.data.SongSort
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +12,7 @@ data class MusicSettingsState(
     val skipSilence: Boolean = false,
     val autoNextOnline: Boolean = true,
     val preferredVideoHeight: Int = DEFAULT_VIDEO_HEIGHT,
+    val songSort: SongSort = SongSort.TITLE,
 )
 
 private const val DEFAULT_VIDEO_HEIGHT = 720
@@ -23,6 +25,7 @@ object MusicSettings {
     private const val KEY_SKIP_SILENCE = "skip_silence"
     private const val KEY_AUTO_NEXT_ONLINE = "auto_next_online"
     private const val KEY_VIDEO_HEIGHT = "preferred_video_height"
+    private const val KEY_SONG_SORT = "song_sort"
 
     private val stateInternal = MutableStateFlow(value = MusicSettingsState())
     val state: StateFlow<MusicSettingsState> = stateInternal.asStateFlow()
@@ -54,6 +57,12 @@ object MusicSettings {
                 KEY_VIDEO_HEIGHT,
                 DEFAULT_VIDEO_HEIGHT,
             ),
+            songSort = SongSort.entries.firstOrNull {
+                it.name == saved.getString(
+                    KEY_SONG_SORT,
+                    null,
+                )
+            } ?: SongSort.TITLE,
         )
     }
 
@@ -71,6 +80,10 @@ object MusicSettings {
 
     fun setPreferredVideoHeight(context: Context, height: Int) {
         update(context) { it.copy(preferredVideoHeight = height) }
+    }
+
+    fun setSongSort(context: Context, sort: SongSort) {
+        update(context) { it.copy(songSort = sort) }
     }
 
     fun reset(context: Context) {
@@ -97,6 +110,10 @@ object MusicSettings {
             ?.putInt(
                 KEY_VIDEO_HEIGHT,
                 updated.preferredVideoHeight,
+            )
+            ?.putString(
+                KEY_SONG_SORT,
+                updated.songSort.name,
             )
             ?.apply()
     }

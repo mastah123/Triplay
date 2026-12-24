@@ -2,6 +2,7 @@ package app.triplay.feature.music.data
 
 import app.triplay.feature.music.model.Album
 import app.triplay.feature.music.model.Artist
+import app.triplay.feature.music.model.Genre
 import app.triplay.feature.music.model.Song
 
 internal fun groupAlbums(songs: List<Song>): List<Album> = songs
@@ -23,6 +24,18 @@ internal fun groupArtists(songs: List<Song>): List<Artist> = songs
         Artist(
             name = name,
             songs = artistSongs,
+        )
+    }
+    .sortedBy { it.name.lowercase() }
+
+private const val UNKNOWN_GENRE = "Unknown genre"
+
+internal fun groupGenres(songs: List<Song>): List<Genre> = songs
+    .groupBy { it.genre.ifBlank { UNKNOWN_GENRE } }
+    .map { (name, genreSongs) ->
+        Genre(
+            name = name,
+            songs = genreSongs,
         )
     }
     .sortedBy { it.name.lowercase() }

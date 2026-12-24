@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-24
+
+### Added
+- Play-last-song button, search and sort in the Music header.
+- Genres tab and a floating shuffle button.
+- Next button and progress line in the bottom player bar.
+
+### Changed
+- Song rows have larger artwork and show the artist.
+
 ## [0.14.3] - 2026-12-24
 
 ### Fixed

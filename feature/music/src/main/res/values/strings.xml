@@ -68,4 +68,13 @@
     <string name="music_published">Published %1$s</string>
     <string name="music_views">%1$s views</string>
     <string name="music_likes">%1$s likes</string>
+    <string name="music_tab_genres">Genres</string>
+    <string name="music_play_last">Play the last song</string>
+    <string name="music_nothing_played">No song has been played yet</string>
+    <string name="music_search">Search</string>
+    <string name="music_sort">Sort songs</string>
+    <string name="music_sort_title">Title</string>
+    <string name="music_sort_artist">Artist</string>
+    <string name="music_sort_newest">Newest</string>
+    <string name="music_sort_longest">Longest</string>
 </resources>

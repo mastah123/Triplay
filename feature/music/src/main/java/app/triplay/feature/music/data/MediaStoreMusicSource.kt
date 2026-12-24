@@ -21,10 +21,12 @@ internal object MediaStoreMusicSource {
         MediaStore.Audio.Media.ALBUM_ID,
         MediaStore.Audio.Media.DURATION,
         MediaStore.Audio.Media.TRACK,
+        MediaStore.Audio.Media.DATE_ADDED,
     )
 
     suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO) {
         val songs = mutableListOf<Song>()
+        val genres = loadGenres(context)
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             projection,
@@ -40,6 +42,7 @@ internal object MediaStoreMusicSource {
             val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val trackColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
 
+            val addedColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
             while (cursor.moveToNext()) {
                 songs += Song(
                     id = cursor.getLong(idColumn),
@@ -49,6 +52,8 @@ internal object MediaStoreMusicSource {
                     albumId = cursor.getLong(albumIdColumn),
                     durationMs = cursor.getLong(durationColumn),
                     trackNumber = cursor.getInt(trackColumn) % DISC_TRACK_DIVISOR,
+                    dateAddedSeconds = cursor.getLong(addedColumn),
+                    genre = genres[cursor.getLong(idColumn)].orEmpty(),
                 )
             }
         }

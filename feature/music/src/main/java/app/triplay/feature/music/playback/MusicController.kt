@@ -106,7 +106,12 @@ object MusicController {
         )
     }
 
-    fun playSongs(songs: List<Song>, startIndex: Int, shuffle: Boolean = false) {
+    fun playSongs(
+        songs: List<Song>,
+        startIndex: Int,
+        shuffle: Boolean = false,
+        startPositionMs: Long = 0L,
+    ) {
         if (songs.isEmpty()) return
         val items = songs.map(::toMediaItem)
         runWhenConnected { player ->
@@ -114,7 +119,7 @@ object MusicController {
             player.setMediaItems(
                 items,
                 startIndex,
-                0L,
+                startPositionMs,
             )
             player.prepare()
             player.play()

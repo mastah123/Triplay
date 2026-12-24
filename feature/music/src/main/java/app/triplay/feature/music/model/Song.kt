@@ -12,6 +12,8 @@ data class Song(
     val albumId: Long,
     val durationMs: Long,
     val trackNumber: Int,
+    val dateAddedSeconds: Long = 0L,
+    val genre: String = "",
 ) {
     val uri: Uri
         get() = ContentUris.withAppendedId(

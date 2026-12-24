@@ -33,6 +33,7 @@ object MusicLibrary {
             songs = songs,
             albums = groupAlbums(songs),
             artists = groupArtists(songs),
+            genres = groupGenres(songs),
         )
     }
 }
