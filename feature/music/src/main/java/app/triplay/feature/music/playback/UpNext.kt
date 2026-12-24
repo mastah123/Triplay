@@ -24,6 +24,18 @@ object UpNext {
     private val picksInternal = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val picks: SharedFlow<String> = picksInternal.asSharedFlow()
 
+    private val backInternal = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val backRequests: SharedFlow<Unit> = backInternal.asSharedFlow()
+
+    /** Set by whoever fills the list: true while there is an earlier item to return to. */
+    var hasPrevious = false
+
+    /** Asks for the earlier item. False when there is none. */
+    fun back(): Boolean {
+        if (hasPrevious) backInternal.tryEmit(Unit)
+        return hasPrevious
+    }
+
     fun replace(entries: List<UpNextEntry>) {
         entriesInternal.value = entries
     }

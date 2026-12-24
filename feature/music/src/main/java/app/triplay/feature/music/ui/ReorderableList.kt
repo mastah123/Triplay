@@ -3,8 +3,7 @@ package app.triplay.feature.music.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -22,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.triplay.feature.music.R
 
@@ -61,9 +59,7 @@ internal fun <T> ReorderableList(
     }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(320.dp),
+        modifier = Modifier.fillMaxSize(),
         state = listState,
     ) {
         itemsIndexed(

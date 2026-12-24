@@ -3,11 +3,13 @@ package app.triplay.feature.online.ui
 import android.content.Context
 import android.util.Log
 import app.triplay.feature.music.playback.MusicController
+import app.triplay.feature.music.playback.OnlineInfo
 import app.triplay.feature.music.playback.PlaybackEnded
 import app.triplay.feature.music.playback.UpNext
 import app.triplay.feature.music.playback.UpNextEntry
 import app.triplay.feature.music.settings.MusicSettings
 import app.triplay.feature.online.data.OnlineHistory
+import app.triplay.feature.online.data.OnlineInfoLoader
 import app.triplay.feature.online.data.StreamResolver
 import app.triplay.feature.online.data.searchOtherServices
 import app.triplay.feature.online.model.OnlineItem
@@ -32,7 +34,8 @@ internal object OnlineAutoNext {
     private var advancing: Job? = null
     private var mixing: Job? = null
     private var wantsVideo = false
-    private var currentUrl: String? = null
+    private var current: OnlineItem? = null
+    private val trail = ArrayDeque<OnlineItem>()
     private val items = mutableMapOf<String, OnlineItem>()
     private val played = mutableSetOf<String>()
 
@@ -61,7 +64,7 @@ internal object OnlineAutoNext {
         mixing?.cancel()
         mixing = scope.launch {
             val others = searchOtherServices(item)
-            if (currentUrl != item.url) return@launch
+            if (current?.url != item.url) return@launch
             publish(
                 blendUpNext(
                     queue = UpNext.entries.value.mapNotNull { items[it.id] },
@@ -76,6 +79,10 @@ internal object OnlineAutoNext {
         if (isListening) return
         isListening = true
         MusicSettings.initialize(context)
+        OnlineInfo.source = OnlineInfoLoader
+        scope.launch {
+            UpNext.backRequests.collect { goBack() }
+        }
         scope.launch {
             MusicController.ended.collect { ended -> onEnded(ended) }
         }
@@ -85,7 +92,7 @@ internal object OnlineAutoNext {
     }
 
     private fun onEnded(ended: PlaybackEnded) {
-        if (ended.onlineUrl == null || ended.onlineUrl != currentUrl) return
+        if (ended.onlineUrl == null || ended.onlineUrl != current?.url) return
         if (!MusicSettings.state.value.autoNextOnline) return
         UpNext.entries.value.firstOrNull()?.let { advance(it.id) }
     }
@@ -104,7 +111,24 @@ internal object OnlineAutoNext {
         }
     }
 
-    private suspend fun start(item: OnlineItem): Boolean {
+    /** Returns to the item played before, keeping the one left behind first in Up Next. */
+    private fun goBack() {
+        val previous = trail.removeLastOrNull() ?: return
+        val left = current
+        advancing?.cancel()
+        advancing = scope.launch {
+            val started = start(
+                item = previous,
+                isGoingBack = true,
+            )
+            if (started && left != null) {
+                val queued = UpNext.entries.value.mapNotNull { items[it.id] }
+                publish((listOf(left) + queued).distinctBy { it.url })
+            }
+        }
+    }
+
+    private suspend fun start(item: OnlineItem, isGoingBack: Boolean = false): Boolean {
         val streams = try {
             StreamResolver.resolvePlayback(
                 item.service,
@@ -134,6 +158,7 @@ internal object OnlineAutoNext {
             queued = UpNext.entries.value.mapNotNull { items[it.id] },
             related = streams.related,
             siblings = emptyList(),
+            isGoingBack = isGoingBack,
         )
         return true
     }
@@ -143,8 +168,11 @@ internal object OnlineAutoNext {
         queued: List<OnlineItem>,
         related: List<OnlineItem>,
         siblings: List<OnlineItem>,
+        isGoingBack: Boolean = false,
     ) {
-        currentUrl = item.url
+        current?.let { if (!isGoingBack && it.url != item.url) trail.addLast(it) }
+        current = item
+        UpNext.hasPrevious = trail.isNotEmpty()
         played += item.url
         val recent = OnlineHistory.state.value.take(RECENT_LIMIT).map { it.url }
         val planned = planUpNext(

@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-24
+
+### Fixed
+- Code style violation in the watch history screen.
+
+## [0.14.0] - 2026-12-24
+
+### Added
+- Comments and Details buttons in the player for online items.
+- Previous and next in the playback notification for online items.
+
+### Changed
+- The player opens full screen.
+
 ## [0.13.1] - 2026-12-24
 
 ### Fixed

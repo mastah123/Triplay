@@ -15,6 +15,8 @@ data class NowPlayingState(
     val videoHeight: Int? = null,
     val videoHeights: List<Int> = emptyList(),
     val isOnline: Boolean = false,
+    val pageUrl: String? = null,
+    val serviceName: String? = null,
 ) {
     val hasMedia: Boolean
         get() = mediaId != null

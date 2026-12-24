@@ -70,7 +70,11 @@ internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryActio
     val scope = rememberCoroutineScope()
     val songs by SongHistory.state.collectAsStateWithLifecycle()
     val online by OnlineRecents.entries.collectAsStateWithLifecycle(initialValue = emptyList())
-    val rows = remember(state.history, songs, online) {
+    val rows = remember(
+        state.history,
+        songs,
+        online,
+    ) {
         mixHistory(
             videos = state.history.result.orEmpty(),
             songs = songs,

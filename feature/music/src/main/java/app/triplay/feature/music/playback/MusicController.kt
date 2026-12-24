@@ -203,13 +203,7 @@ object MusicController {
         )
     }
 
-    fun skipToNext() = runWhenConnected { player ->
-        if (player.currentMediaItem?.isOnline() == true && player.mediaItemCount == 1) {
-            UpNext.pickFirst()
-        } else {
-            player.seekToNextMediaItem()
-        }
-    }
+    fun skipToNext() = runWhenConnected { it.seekToNext() }
 
     fun skipToPrevious() = runWhenConnected { it.seekToPrevious() }
 
@@ -291,6 +285,8 @@ object MusicController {
             videoHeight = item?.videoHeight(),
             videoHeights = item?.videoHeights().orEmpty(),
             isOnline = item?.isOnline() == true,
+            pageUrl = item?.mediaMetadata?.extras?.getString(MusicItemExtras.ONLINE_URL),
+            serviceName = item?.mediaMetadata?.extras?.getString(MusicItemExtras.ONLINE_SERVICE),
         )
     }
 

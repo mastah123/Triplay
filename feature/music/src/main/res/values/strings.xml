@@ -59,4 +59,13 @@
     <string name="music_up_next_move_up">Move up</string>
     <string name="music_up_next_move_down">Move down</string>
     <string name="music_up_next_remove">Remove from Up Next</string>
+    <string name="music_comments">Comments</string>
+    <string name="music_details">Details</string>
+    <string name="music_no_comments">No comments to show</string>
+    <string name="music_no_description">No description</string>
+    <string name="music_info_failed">Could not load this</string>
+    <string name="music_info_retry">Retry</string>
+    <string name="music_published">Published %1$s</string>
+    <string name="music_views">%1$s views</string>
+    <string name="music_likes">%1$s likes</string>
 </resources>

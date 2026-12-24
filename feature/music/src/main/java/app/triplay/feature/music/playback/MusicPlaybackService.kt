@@ -61,7 +61,7 @@ class MusicPlaybackService : MediaSessionService() {
 
         val sessionBuilder = MediaSession.Builder(
             this,
-            player,
+            OnlineSkipPlayer(player),
         ).setId(SESSION_ID)
         createSessionActivity()?.let(sessionBuilder::setSessionActivity)
         mediaSession = sessionBuilder.build()
