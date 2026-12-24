@@ -15,6 +15,9 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 /** Reads the details and the first page of comments of an online item. */
 internal object OnlineInfoLoader : OnlineInfoSource {
 
+    /** A tag or an entity, which plain descriptions and comments do not have. */
+    private val HTML_MARKUP = Regex("</?[a-zA-Z][^>]*>|&#?[a-zA-Z0-9]+;")
+
     override suspend fun details(pageUrl: String, serviceName: String): ItemDetails =
         withContext(Dispatchers.IO) {
             val info = StreamInfo.getInfo(
@@ -53,7 +56,7 @@ internal object OnlineInfoLoader : OnlineInfoSource {
 
     private fun plainText(description: Description?): String {
         val content = description?.content.orEmpty()
-        if (description?.type != Description.HTML) return content
+        if (!HTML_MARKUP.containsMatchIn(content)) return content
         return Html.fromHtml(
             content,
             Html.FROM_HTML_MODE_COMPACT,

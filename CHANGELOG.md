@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-24
+
+### Fixed
+- Compile error when reading online descriptions and comments.
+
 ## [0.14.1] - 2026-12-24
 
 ### Fixed
