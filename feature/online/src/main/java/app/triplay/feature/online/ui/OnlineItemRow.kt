@@ -35,9 +35,8 @@ internal fun OnlineItemRow(
     isResolving: Boolean,
     actions: ItemActions,
 ) {
-    val onClick = if (service.hasVideo) actions.onPlayVideo else actions.onPlayAudio
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(onClick = actions.onPlayAudio),
         headlineContent = {
             Text(
                 text = item.title,

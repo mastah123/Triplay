@@ -18,17 +18,19 @@ class HomeMixTest {
     @Test
     fun alternatesSourcesAndDropsRecentAndLongItems() {
         val mix = mixFeed(
-            fromHistory = listOf(
-                item("a"),
-                item("played"),
-            ),
-            trending = listOf(
-                item("b"),
-                item(
-                    url = "long",
-                    durationSeconds = 3600L,
+            sources = listOf(
+                listOf(
+                    item("a"),
+                    item("played"),
                 ),
-                item("a"),
+                listOf(
+                    item("b"),
+                    item(
+                        url = "long",
+                        durationSeconds = 3600L,
+                    ),
+                    item("a"),
+                ),
             ),
             recentUrls = setOf("played"),
         )

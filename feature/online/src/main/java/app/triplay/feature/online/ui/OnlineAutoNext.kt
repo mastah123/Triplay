@@ -9,14 +9,14 @@ import app.triplay.feature.music.playback.UpNextEntry
 import app.triplay.feature.music.settings.MusicSettings
 import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.StreamResolver
+import app.triplay.feature.online.data.searchOtherServices
 import app.triplay.feature.online.model.OnlineItem
-import app.triplay.feature.online.model.OnlineService
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Fills Up Next with recommendations for the playing item and plays from it, when an item ends
@@ -30,7 +30,8 @@ internal object OnlineAutoNext {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var isListening = false
     private var advancing: Job? = null
-    private var service = OnlineService.YOUTUBE
+    private var mixing: Job? = null
+    private var wantsVideo = false
     private var currentUrl: String? = null
     private val items = mutableMapOf<String, OnlineItem>()
     private val played = mutableSetOf<String>()
@@ -38,21 +39,37 @@ internal object OnlineAutoNext {
     /** Starts a fresh list for an item the user chose outside Up Next. */
     suspend fun remember(
         context: Context,
-        service: OnlineService,
         siblings: List<OnlineItem>,
         item: OnlineItem,
         related: List<OnlineItem>,
+        asVideo: Boolean,
     ) {
         advancing?.cancel()
         listen(context.applicationContext)
         OnlineHistory.load(context)
-        this.service = service
+        wantsVideo = asVideo
         show(
             item = item,
             queued = emptyList(),
             related = related,
             siblings = siblings,
         )
+        mixInOtherServices(item)
+    }
+
+    private fun mixInOtherServices(item: OnlineItem) {
+        mixing?.cancel()
+        mixing = scope.launch {
+            val others = searchOtherServices(item)
+            if (currentUrl != item.url) return@launch
+            publish(
+                blendUpNext(
+                    queue = UpNext.entries.value.mapNotNull { items[it.id] },
+                    others = others,
+                    playedUrls = played,
+                ),
+            )
+        }
     }
 
     private fun listen(context: Context) {
@@ -90,7 +107,7 @@ internal object OnlineAutoNext {
     private suspend fun start(item: OnlineItem): Boolean {
         val streams = try {
             StreamResolver.resolvePlayback(
-                service,
+                item.service,
                 item.url,
             )
         } catch (exception: CancellationException) {
@@ -103,11 +120,13 @@ internal object OnlineAutoNext {
             )
             null
         } ?: return false
+        val playing = MusicController.state.value
+        if (playing.videoHeights.isNotEmpty()) wantsVideo = playing.isVideo
         startOnlineStream(
             item = item,
-            service = service,
+            service = item.service,
             streams = streams,
-            asVideo = MusicController.state.value.isVideo,
+            asVideo = wantsVideo,
             startPositionMs = 0L,
         )
         show(
@@ -135,6 +154,10 @@ internal object OnlineAutoNext {
             currentUrl = item.url,
             playedUrls = played + recent,
         )
+        publish(planned)
+    }
+
+    private fun publish(planned: List<OnlineItem>) {
         planned.forEach { items[it.url] = it }
         UpNext.replace(
             planned.map {

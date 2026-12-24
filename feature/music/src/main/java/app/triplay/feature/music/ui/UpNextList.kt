@@ -1,17 +1,10 @@
 package app.triplay.feature.music.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -42,26 +35,15 @@ internal fun UpNextList() {
         )
         return
     }
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(320.dp),
-    ) {
-        itemsIndexed(
-            items = entries,
-            key = { _, entry -> entry.id },
-        ) { index, entry ->
-            UpNextRow(
-                entry = entry,
-                canMoveUp = index > 0,
-                canMoveDown = index < entries.lastIndex,
-            )
-        }
-    }
+    ReorderableList(
+        items = entries,
+        keyOf = { it.id },
+        onMove = UpNext::move,
+    ) { _, entry -> UpNextRow(entry) }
 }
 
 @Composable
-private fun UpNextRow(entry: UpNextEntry, canMoveUp: Boolean, canMoveDown: Boolean) {
+private fun UpNextRow(entry: UpNextEntry) {
     ListItem(
         modifier = Modifier.clickable { UpNext.pick(entry.id) },
         leadingContent = {
@@ -85,41 +67,11 @@ private fun UpNextRow(entry: UpNextEntry, canMoveUp: Boolean, canMoveDown: Boole
             )
         },
         trailingContent = {
-            Row {
-                IconButton(
-                    onClick = {
-                        UpNext.move(
-                            id = entry.id,
-                            offset = -1,
-                        )
-                    },
-                    enabled = canMoveUp,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = stringResource(R.string.music_up_next_move_up),
-                    )
-                }
-                IconButton(
-                    onClick = {
-                        UpNext.move(
-                            id = entry.id,
-                            offset = 1,
-                        )
-                    },
-                    enabled = canMoveDown,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = stringResource(R.string.music_up_next_move_down),
-                    )
-                }
-                IconButton(onClick = { UpNext.remove(entry.id) }) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.music_up_next_remove),
-                    )
-                }
+            IconButton(onClick = { UpNext.remove(entry.id) }) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.music_up_next_remove),
+                )
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

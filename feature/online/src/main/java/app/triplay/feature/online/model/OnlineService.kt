@@ -25,3 +25,13 @@ internal enum class OnlineService(val label: String, val hasVideo: Boolean) {
             BANDCAMP -> ServiceList.Bandcamp
         }
 }
+
+/** Which service a page address belongs to, YouTube when it is none of the others. */
+internal fun serviceForUrl(url: String): OnlineService {
+    val host = url.substringAfter("://").substringBefore('/')
+    return when {
+        host.endsWith("soundcloud.com") -> OnlineService.SOUNDCLOUD
+        host.endsWith("bandcamp.com") -> OnlineService.BANDCAMP
+        else -> OnlineService.YOUTUBE
+    }
+}

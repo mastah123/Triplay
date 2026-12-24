@@ -16,16 +16,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.triplay.feature.music.R
 import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.playback.NowPlayingState
 import app.triplay.feature.music.playback.defaultVideoHeight
+import app.triplay.feature.music.settings.MusicSettings
 
 /** Audio or video switch and the quality menu for an online item. */
 @Composable
 internal fun VideoModeControls(state: NowPlayingState) {
+    val context = LocalContext.current
     var showQualities by remember { mutableStateOf(value = false) }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -44,7 +47,11 @@ internal fun VideoModeControls(state: NowPlayingState) {
             selected = state.isVideo,
             onClick = {
                 if (!state.isVideo) {
-                    MusicController.setVideoHeight(defaultVideoHeight(state.videoHeights))
+                    val height = defaultVideoHeight(
+                        heights = state.videoHeights,
+                        preferred = MusicSettings.state.value.preferredVideoHeight,
+                    )
+                    MusicController.setVideoHeight(height)
                 }
             },
             label = { Text(text = stringResource(R.string.music_mode_video)) },
@@ -63,6 +70,12 @@ internal fun VideoModeControls(state: NowPlayingState) {
                             text = { Text(text = qualityLabel(height)) },
                             onClick = {
                                 showQualities = false
+                                if (height > 0) {
+                                    MusicSettings.setPreferredVideoHeight(
+                                        context = context,
+                                        height = height,
+                                    )
+                                }
                                 MusicController.setVideoHeight(height)
                             },
                         )

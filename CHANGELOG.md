@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
+### Added
+- Online Home and Up Next mix YouTube, SoundCloud and Bandcamp.
+- Songs and online items in the watch history under More.
+- The chosen online video quality is remembered.
+
+### Changed
+- Up Next and the music queue are reordered by long-press and drag.
+- Tapping an online item plays it as audio.
+
 ## [0.12.1] - 2026-12-24
 
 ### Fixed

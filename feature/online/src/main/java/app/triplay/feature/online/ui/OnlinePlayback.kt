@@ -11,6 +11,7 @@ import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.playback.RemoteStream
 import app.triplay.feature.music.playback.VideoVariant
 import app.triplay.feature.music.playback.defaultVideoHeight
+import app.triplay.feature.music.settings.MusicSettings
 import app.triplay.feature.music.util.showMessage
 import app.triplay.feature.online.R
 import app.triplay.feature.online.data.OnlineDownloads
@@ -65,6 +66,8 @@ private suspend fun playOnline(
     startPositionMs: Long,
     siblings: List<OnlineItem>,
 ) {
+    MusicSettings.initialize(context)
+    val playable = item.copy(service = service)
     val streams = resolveStream(context) {
         StreamResolver.resolvePlayback(
             service,
@@ -73,7 +76,7 @@ private suspend fun playOnline(
     } ?: return
     if (asVideo && streams.videos.isEmpty()) context.showMessage(R.string.online_no_video)
     startOnlineStream(
-        item = item,
+        item = playable,
         service = service,
         streams = streams,
         asVideo = asVideo,
@@ -81,10 +84,10 @@ private suspend fun playOnline(
     )
     OnlineAutoNext.remember(
         context = context,
-        service = service,
         siblings = siblings,
-        item = item,
+        item = playable,
         related = streams.related,
+        asVideo = asVideo,
     )
 }
 
@@ -115,7 +118,14 @@ internal fun startOnlineStream(
     )
     MusicController.playRemote(
         stream = stream,
-        videoHeight = if (asVideo) defaultVideoHeight(streams.videos.map { it.height }) else null,
+        videoHeight = if (asVideo) {
+            defaultVideoHeight(
+                heights = streams.videos.map { it.height },
+                preferred = MusicSettings.state.value.preferredVideoHeight,
+            )
+        } else {
+            null
+        },
         startPositionMs = startPositionMs,
     )
     OnlineHistory.record(

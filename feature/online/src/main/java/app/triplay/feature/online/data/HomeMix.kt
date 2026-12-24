@@ -6,27 +6,15 @@ private const val FEED_LIMIT = 30
 private val SONG_SECONDS = 60L..600L
 
 /**
- * Alternates [fromHistory] with [trending], keeping single songs that were not played recently.
- * Long mixes are only shown when nothing else is left.
+ * Takes one item from each of [sources] in turn, keeping single songs that were not played
+ * recently. Long mixes are only shown when nothing else is left.
  */
-internal fun mixFeed(
-    fromHistory: List<OnlineItem>,
-    trending: List<OnlineItem>,
-    recentUrls: Set<String>,
-): List<OnlineItem> {
-    val longest = maxOf(
-        fromHistory.size,
-        trending.size,
-    )
+internal fun mixFeed(sources: List<List<OnlineItem>>, recentUrls: Set<String>): List<OnlineItem> {
+    val longest = sources.maxOfOrNull { it.size } ?: 0
     val playable = (0 until longest)
-        .flatMap {
-            listOfNotNull(
-                fromHistory.getOrNull(it),
-                trending.getOrNull(it),
-            )
-        }
+        .flatMap { index -> sources.mapNotNull { it.getOrNull(index) } }
         .filter { !it.isLive && it.url !in recentUrls }
         .distinctBy { it.url }
-    val songs = playable.filter { it.durationSeconds in SONG_SECONDS }
+    val songs = playable.filter { it.durationSeconds <= 0 || it.durationSeconds in SONG_SECONDS }
     return songs.ifEmpty { playable }.take(FEED_LIMIT)
 }

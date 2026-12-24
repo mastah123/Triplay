@@ -22,3 +22,19 @@ internal fun planUpNext(
         .distinctBy { it.url }
         .take(UP_NEXT_LIMIT)
 }
+
+/** [queue] with one of [others] after every second item, without repeats or [playedUrls]. */
+internal fun blendUpNext(
+    queue: List<OnlineItem>,
+    others: List<OnlineItem>,
+    playedUrls: Set<String>,
+): List<OnlineItem> {
+    val extras = others.filter { !it.isLive && it.url !in playedUrls }
+    val groups = queue.chunked(2)
+    val mixed = groups.flatMapIndexed { index, group ->
+        group + listOfNotNull(extras.getOrNull(index))
+    }
+    return (mixed + extras.drop(groups.size))
+        .distinctBy { it.url }
+        .take(UP_NEXT_LIMIT)
+}

@@ -22,16 +22,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.triplay.feature.music.history.SongHistory
+import app.triplay.feature.music.playback.MusicController
+import app.triplay.feature.online.OnlineRecents
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.base.DataState
 import dev.anilbeesetti.nextplayer.core.ui.components.NextDialog
@@ -41,9 +47,11 @@ import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusRing
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.core.ui.extensions.copy
 import dev.anilbeesetti.nextplayer.feature.more.components.HistoryEmptyState
+import dev.anilbeesetti.nextplayer.feature.more.components.PlayedListItem
 import dev.anilbeesetti.nextplayer.feature.videopicker.composables.CenterCircularProgressBar
 import dev.anilbeesetti.nextplayer.feature.videopicker.composables.VideoListItem
 import dev.anilbeesetti.nextplayer.feature.videopicker.state.rememberSelectionManager
+import kotlinx.coroutines.launch
 
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel) {
@@ -58,6 +66,22 @@ fun HistoryScreen(viewModel: HistoryViewModel) {
 @Composable
 internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryAction) -> Unit) {
     val selectionManager = rememberSelectionManager()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val songs by SongHistory.state.collectAsStateWithLifecycle()
+    val online by OnlineRecents.entries.collectAsStateWithLifecycle(initialValue = emptyList())
+    val rows = remember(state.history, songs, online) {
+        mixHistory(
+            videos = state.history.result.orEmpty(),
+            songs = songs,
+            online = online,
+        )
+    }
+    LaunchedEffect(key1 = Unit) {
+        SongHistory.load(context)
+        OnlineRecents.load(context)
+        MusicController.connect(context)
+    }
     var showClearConfirmation by rememberSaveable { mutableStateOf(value = false) }
     var enableHistoryConfirmation by rememberSaveable { mutableStateOf<Boolean?>(value = null) }
     var menuExpanded by remember { mutableStateOf(value = false) }
@@ -153,7 +177,7 @@ internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryActio
                                 )
                                 DropdownMenuItem(
                                     text = { Text(text = stringResource(R.string.clear_history)) },
-                                    enabled = state.history.result.orEmpty().isNotEmpty(),
+                                    enabled = rows.isNotEmpty(),
                                     onClick = {
                                         menuExpanded = false
                                         showClearConfirmation = true
@@ -194,7 +218,7 @@ internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryActio
                         color = MaterialTheme.colorScheme.error,
                     )
 
-                    is DataState.Success -> if (history.value.isEmpty()) {
+                    is DataState.Success -> if (rows.isEmpty()) {
                         HistoryEmptyState(
                             isHistoryOff = false,
                             modifier = Modifier.fillMaxSize().verticalScroll(
@@ -207,29 +231,67 @@ internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryActio
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             itemsIndexed(
-                                history.value,
-                                key = { _, video ->
-                                    video.uriString
-                                },
-                            ) { index, video ->
-                                VideoListItem(
-                                    video = video,
-                                    isRecentlyPlayedVideo = false,
-                                    preferences = state.preferences,
-                                    selected = selectionManager.isVideoSelected(video = video),
-                                    isFirstItem = index == 0,
-                                    isLastItem = index == history.value.lastIndex,
-                                    onClick = {
-                                        if (selectionManager.isInSelectionMode) {
-                                            selectionManager.toggleVideoSelection(video = video)
-                                        } else {
-                                            onAction(HistoryAction.PlayVideo(video.uriString))
-                                        }
-                                    },
-                                    onLongClick = {
-                                        selectionManager.toggleVideoSelection(video = video)
-                                    },
-                                )
+                                items = rows,
+                                key = { _, row -> row.key },
+                            ) { index, row ->
+                                when (row) {
+                                    is HistoryRow.LocalVideo -> {
+                                        val video = row.video
+                                        VideoListItem(
+                                            video = video,
+                                            isRecentlyPlayedVideo = false,
+                                            preferences = state.preferences,
+                                            selected = selectionManager.isVideoSelected(video),
+                                            isFirstItem = index == 0,
+                                            isLastItem = index == rows.lastIndex,
+                                            onClick = {
+                                                if (selectionManager.isInSelectionMode) {
+                                                    selectionManager.toggleVideoSelection(video)
+                                                } else {
+                                                    onAction(
+                                                        HistoryAction.PlayVideo(video.uriString),
+                                                    )
+                                                }
+                                            },
+                                            onLongClick = {
+                                                selectionManager.toggleVideoSelection(video)
+                                            },
+                                        )
+                                    }
+
+                                    is HistoryRow.Song -> PlayedListItem(
+                                        entry = row.entry,
+                                        onClick = {
+                                            MusicController.playUri(
+                                                uri = row.entry.key,
+                                                mediaId = row.entry.key,
+                                                title = row.entry.title,
+                                                artist = row.entry.subtitle,
+                                                artworkUrl = row.entry.artworkUrl,
+                                                startPositionMs = 0L,
+                                            )
+                                        },
+                                        onRemove = {
+                                            SongHistory.remove(
+                                                context = context,
+                                                key = row.entry.key,
+                                            )
+                                        },
+                                    )
+
+                                    is HistoryRow.Online -> PlayedListItem(
+                                        entry = row.entry,
+                                        onClick = {
+                                            scope.launch {
+                                                OnlineRecents.play(
+                                                    context = context,
+                                                    url = row.entry.key,
+                                                )
+                                            }
+                                        },
+                                        onRemove = { OnlineRecents.remove(row.entry.key) },
+                                    )
+                                }
                             }
                         }
                     }
@@ -243,6 +305,11 @@ internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryActio
             enableHistory = enableHistory,
             onConfirm = {
                 onAction(HistoryAction.SetHistoryEnabled(enabled = enableHistory))
+                SongHistory.setEnabled(
+                    context = context,
+                    enabled = enableHistory,
+                )
+                if (!enableHistory) OnlineRecents.clear()
                 enableHistoryConfirmation = null
             },
             onDismiss = { enableHistoryConfirmation = null },
@@ -257,6 +324,8 @@ internal fun HistoryScreenContent(state: HistoryUiState, onAction: (HistoryActio
                 TextButton(
                     onClick = {
                         onAction(HistoryAction.ClearHistory)
+                        SongHistory.clear(context)
+                        OnlineRecents.clear()
                         showClearConfirmation = false
                     },
                 ) { Text(text = stringResource(R.string.clear_all)) }

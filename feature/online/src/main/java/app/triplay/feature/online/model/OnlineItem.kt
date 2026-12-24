@@ -7,4 +7,5 @@ internal data class OnlineItem(
     val thumbnailUrl: String?,
     val durationSeconds: Long,
     val isLive: Boolean,
+    val service: OnlineService = serviceForUrl(url),
 )

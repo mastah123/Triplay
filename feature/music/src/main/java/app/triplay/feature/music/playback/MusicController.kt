@@ -13,6 +13,8 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import app.triplay.feature.music.history.PlayedEntry
+import app.triplay.feature.music.history.SongHistory
 import app.triplay.feature.music.lastplayed.LastPlayed
 import app.triplay.feature.music.lastplayed.LastPlayedEntry
 import app.triplay.feature.music.model.Song
@@ -194,6 +196,13 @@ object MusicController {
         }
     }
 
+    fun moveQueueItem(from: Int, to: Int) = runWhenConnected { player ->
+        player.moveMediaItem(
+            from,
+            to,
+        )
+    }
+
     fun skipToNext() = runWhenConnected { player ->
         if (player.currentMediaItem?.isOnline() == true && player.mediaItemCount == 1) {
             UpNext.pickFirst()
@@ -337,6 +346,12 @@ object MusicController {
             return
         }
         val extras = item.mediaMetadata.extras
+        if (!item.isOnline()) {
+            rememberSong(
+                context = context,
+                item = item,
+            )
+        }
         LastPlayed.recordAudio(
             context,
             LastPlayedEntry(
@@ -362,6 +377,20 @@ object MusicController {
                 )
             }
         }
+    }
+
+    private fun rememberSong(context: Context, item: MediaItem) {
+        val uri = item.mediaMetadata.extras?.getString(MusicItemExtras.URI) ?: return
+        SongHistory.record(
+            context = context,
+            entry = PlayedEntry(
+                key = uri,
+                title = item.mediaMetadata.title?.toString().orEmpty(),
+                subtitle = item.mediaMetadata.artist?.toString().orEmpty(),
+                artworkUrl = item.mediaMetadata.artworkUri?.toString(),
+                playedAt = System.currentTimeMillis(),
+            ),
+        )
     }
 
     private fun toMediaItem(song: Song): MediaItem = buildItem(

@@ -22,6 +22,6 @@ data class RemoteStream(
 
 private const val PREFERRED_MAX_HEIGHT = 720
 
-/** The tallest quality up to 720p, or the smallest one when all are taller. */
-fun defaultVideoHeight(heights: List<Int>): Int? =
-    heights.filter { it <= PREFERRED_MAX_HEIGHT }.maxOrNull() ?: heights.minOrNull()
+/** The tallest quality up to [preferred], or the smallest one when all are taller. */
+fun defaultVideoHeight(heights: List<Int>, preferred: Int = PREFERRED_MAX_HEIGHT): Int? =
+    heights.filter { it <= preferred }.maxOrNull() ?: heights.minOrNull()

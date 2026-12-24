@@ -24,5 +24,6 @@ internal data class HistoryEntry(
         thumbnailUrl = thumbnailUrl,
         durationSeconds = durationSeconds,
         isLive = isLive,
+        service = service,
     )
 }

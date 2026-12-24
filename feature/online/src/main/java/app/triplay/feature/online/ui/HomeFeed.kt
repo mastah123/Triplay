@@ -24,7 +24,6 @@ import app.triplay.feature.online.data.HomeChip
 import app.triplay.feature.online.data.HomeFeedController
 import app.triplay.feature.online.data.HomeUiState
 import app.triplay.feature.online.data.OnlineHistory
-import app.triplay.feature.online.model.OnlineService
 
 /** Recommended and trending songs, filtered by mood or genre chips. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,11 +87,11 @@ private fun HomeItems(state: HomeUiState, handler: OnlineActionHandler) {
         ) { item ->
             OnlineItemRow(
                 item = item,
-                service = OnlineService.YOUTUBE,
+                service = item.service,
                 isResolving = handler.resolvingUrl == item.url,
                 actions = handler.actionsFor(
                     item,
-                    OnlineService.YOUTUBE,
+                    item.service,
                     state.items,
                 ),
             )

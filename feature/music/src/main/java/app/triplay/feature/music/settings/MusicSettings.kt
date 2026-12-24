@@ -10,7 +10,10 @@ data class MusicSettingsState(
     val pauseOnHeadsetDisconnect: Boolean = true,
     val skipSilence: Boolean = false,
     val autoNextOnline: Boolean = true,
+    val preferredVideoHeight: Int = DEFAULT_VIDEO_HEIGHT,
 )
+
+private const val DEFAULT_VIDEO_HEIGHT = 720
 
 /** Settings of the music player, kept in the app's private storage. */
 object MusicSettings {
@@ -19,6 +22,7 @@ object MusicSettings {
     private const val KEY_PAUSE_ON_HEADSET = "pause_on_headset_disconnect"
     private const val KEY_SKIP_SILENCE = "skip_silence"
     private const val KEY_AUTO_NEXT_ONLINE = "auto_next_online"
+    private const val KEY_VIDEO_HEIGHT = "preferred_video_height"
 
     private val stateInternal = MutableStateFlow(value = MusicSettingsState())
     val state: StateFlow<MusicSettingsState> = stateInternal.asStateFlow()
@@ -46,6 +50,10 @@ object MusicSettings {
                 KEY_AUTO_NEXT_ONLINE,
                 true,
             ),
+            preferredVideoHeight = saved.getInt(
+                KEY_VIDEO_HEIGHT,
+                DEFAULT_VIDEO_HEIGHT,
+            ),
         )
     }
 
@@ -59,6 +67,10 @@ object MusicSettings {
 
     fun setAutoNextOnline(context: Context, enabled: Boolean) {
         update(context) { it.copy(autoNextOnline = enabled) }
+    }
+
+    fun setPreferredVideoHeight(context: Context, height: Int) {
+        update(context) { it.copy(preferredVideoHeight = height) }
     }
 
     fun reset(context: Context) {
@@ -81,6 +93,10 @@ object MusicSettings {
             ?.putBoolean(
                 KEY_AUTO_NEXT_ONLINE,
                 updated.autoNextOnline,
+            )
+            ?.putInt(
+                KEY_VIDEO_HEIGHT,
+                updated.preferredVideoHeight,
             )
             ?.apply()
     }

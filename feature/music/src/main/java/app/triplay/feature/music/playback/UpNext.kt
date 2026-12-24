@@ -28,11 +28,10 @@ object UpNext {
         entriesInternal.value = entries
     }
 
-    fun move(id: String, offset: Int) = entriesInternal.update { list ->
-        val from = list.indexOfFirst { it.id == id }
-        list.moved(
+    fun move(from: Int, to: Int) = entriesInternal.update {
+        it.moved(
             from = from,
-            to = from + offset,
+            to = to,
         )
     }
 
