@@ -13,12 +13,12 @@ import app.triplay.feature.online.data.OnlineInfoLoader
 import app.triplay.feature.online.data.StreamResolver
 import app.triplay.feature.online.data.searchOtherServices
 import app.triplay.feature.online.model.OnlineItem
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Fills Up Next with recommendations for the playing item and plays from it, when an item ends
