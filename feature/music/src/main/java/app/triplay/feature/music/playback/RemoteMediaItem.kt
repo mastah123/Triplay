@@ -101,3 +101,6 @@ internal fun MediaItem.videoHeight(): Int? = mediaMetadata.extras
         AUDIO_ONLY,
     )
     ?.takeIf { it != AUDIO_ONLY }
+
+internal fun MediaItem.isOnline(): Boolean =
+    mediaMetadata.extras?.getString(MusicItemExtras.ONLINE_URL) != null

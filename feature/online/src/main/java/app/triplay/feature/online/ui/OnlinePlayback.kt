@@ -84,6 +84,7 @@ private suspend fun playOnline(
         service = service,
         siblings = siblings,
         item = item,
+        related = streams.related,
     )
 }
 

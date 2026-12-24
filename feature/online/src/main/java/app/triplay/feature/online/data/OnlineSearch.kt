@@ -47,7 +47,7 @@ internal object OnlineSearch {
             )
         }
 
-    private fun List<InfoItem>.toOnlineItems(): List<OnlineItem> =
+    fun List<InfoItem>.toOnlineItems(): List<OnlineItem> =
         filterIsInstance<StreamInfoItem>().map { item ->
             OnlineItem(
                 url = item.url,

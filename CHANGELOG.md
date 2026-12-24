@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-24
+
+### Added
+- Up Next list of recommendations in the player, with reorder, remove and tap to play.
+- The Next button plays the first Up Next item.
+
+### Changed
+- The next online item is a recommendation instead of the next search result. Services without
+  recommendations still follow the list.
+
 ## [0.10.3] - 2026-12-24
 
 ### Fixed

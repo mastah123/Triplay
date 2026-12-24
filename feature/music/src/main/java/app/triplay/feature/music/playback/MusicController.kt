@@ -194,7 +194,13 @@ object MusicController {
         }
     }
 
-    fun skipToNext() = runWhenConnected { it.seekToNextMediaItem() }
+    fun skipToNext() = runWhenConnected { player ->
+        if (player.currentMediaItem?.isOnline() == true && player.mediaItemCount == 1) {
+            UpNext.pickFirst()
+        } else {
+            player.seekToNextMediaItem()
+        }
+    }
 
     fun skipToPrevious() = runWhenConnected { it.seekToPrevious() }
 
@@ -275,6 +281,7 @@ object MusicController {
             repeatMode = player.repeatMode,
             videoHeight = item?.videoHeight(),
             videoHeights = item?.videoHeights().orEmpty(),
+            isOnline = item?.isOnline() == true,
         )
     }
 

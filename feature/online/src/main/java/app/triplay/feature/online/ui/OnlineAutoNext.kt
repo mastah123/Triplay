@@ -4,74 +4,86 @@ import android.content.Context
 import android.util.Log
 import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.playback.PlaybackEnded
+import app.triplay.feature.music.playback.UpNext
+import app.triplay.feature.music.playback.UpNextEntry
 import app.triplay.feature.music.settings.MusicSettings
+import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.StreamResolver
 import app.triplay.feature.online.model.OnlineItem
 import app.triplay.feature.online.model.OnlineService
-import kotlinx.coroutines.CancellationException
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/** Index of the item after [currentUrl] in [urls], or null if it is missing or last. */
-internal fun nextIndexAfter(urls: List<String>, currentUrl: String): Int? {
-    val index = urls.indexOf(currentUrl)
-    if (index < 0) return null
-    return (index + 1).takeIf { it < urls.size }
-}
-
 /**
- * Plays the next item of the list an online song was started from when that song ends.
- * Items that cannot be played are skipped; it stops at the end of the list.
+ * Fills Up Next with recommendations for the playing item and plays from it, when an item ends
+ * or when the user picks one.
  */
 internal object OnlineAutoNext {
 
     private const val TAG = "OnlineAutoNext"
+    private const val RECENT_LIMIT = 30
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var collector: Job? = null
+    private var isListening = false
+    private var advancing: Job? = null
     private var service = OnlineService.YOUTUBE
-    private var queue: List<OnlineItem> = emptyList()
     private var currentUrl: String? = null
+    private val items = mutableMapOf<String, OnlineItem>()
+    private val played = mutableSetOf<String>()
 
-    fun remember(
+    /** Starts a fresh list for an item the user chose outside Up Next. */
+    suspend fun remember(
         context: Context,
         service: OnlineService,
         siblings: List<OnlineItem>,
         item: OnlineItem,
+        related: List<OnlineItem>,
     ) {
+        advancing?.cancel()
+        listen(context.applicationContext)
+        OnlineHistory.load(context)
         this.service = service
-        queue = siblings
-        currentUrl = item.url
-        if (collector != null) return
-        val appContext = context.applicationContext
-        MusicSettings.initialize(appContext)
-        collector = scope.launch {
+        show(
+            item = item,
+            queued = emptyList(),
+            related = related,
+            siblings = siblings,
+        )
+    }
+
+    private fun listen(context: Context) {
+        if (isListening) return
+        isListening = true
+        MusicSettings.initialize(context)
+        scope.launch {
             MusicController.ended.collect { ended -> onEnded(ended) }
+        }
+        scope.launch {
+            UpNext.picks.collect { url -> advance(url) }
         }
     }
 
-    private suspend fun onEnded(ended: PlaybackEnded) {
-        val url = ended.onlineUrl ?: return
-        if (url != currentUrl) return
+    private fun onEnded(ended: PlaybackEnded) {
+        if (ended.onlineUrl == null || ended.onlineUrl != currentUrl) return
         if (!MusicSettings.state.value.autoNextOnline) return
-        val urls = queue.map { it.url }
-        var next = nextIndexAfter(
-            urls,
-            url,
-        )
-        while (next != null) {
-            val candidate = queue[next]
-            if (!candidate.isLive && start(candidate)) {
-                currentUrl = candidate.url
-                return
+        UpNext.entries.value.firstOrNull()?.let { advance(it.id) }
+    }
+
+    /** Plays [url] from the list, moving on to the following entry if it cannot be played. */
+    private fun advance(url: String) {
+        advancing?.cancel()
+        advancing = scope.launch {
+            var next: String? = url
+            while (next != null) {
+                val candidate = items[next]
+                UpNext.remove(next)
+                if (candidate != null && start(candidate)) return@launch
+                next = UpNext.entries.value.firstOrNull()?.id
             }
-            next = nextIndexAfter(
-                urls,
-                candidate.url,
-            )
         }
     }
 
@@ -98,6 +110,41 @@ internal object OnlineAutoNext {
             asVideo = MusicController.state.value.isVideo,
             startPositionMs = 0L,
         )
+        show(
+            item = item,
+            queued = UpNext.entries.value.mapNotNull { items[it.id] },
+            related = streams.related,
+            siblings = emptyList(),
+        )
         return true
+    }
+
+    private fun show(
+        item: OnlineItem,
+        queued: List<OnlineItem>,
+        related: List<OnlineItem>,
+        siblings: List<OnlineItem>,
+    ) {
+        currentUrl = item.url
+        played += item.url
+        val recent = OnlineHistory.state.value.take(RECENT_LIMIT).map { it.url }
+        val planned = planUpNext(
+            queued = queued,
+            related = related,
+            siblings = siblings,
+            currentUrl = item.url,
+            playedUrls = played + recent,
+        )
+        planned.forEach { items[it.url] = it }
+        UpNext.replace(
+            planned.map {
+                UpNextEntry(
+                    id = it.url,
+                    title = it.title,
+                    artist = it.uploader,
+                    artworkUrl = it.thumbnailUrl,
+                )
+            },
+        )
     }
 }

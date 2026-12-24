@@ -14,6 +14,7 @@ data class NowPlayingState(
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
     val videoHeight: Int? = null,
     val videoHeights: List<Int> = emptyList(),
+    val isOnline: Boolean = false,
 ) {
     val hasMedia: Boolean
         get() = mediaId != null

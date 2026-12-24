@@ -69,6 +69,7 @@ internal object StreamResolver {
             PlaybackStreams(
                 audio = bestAudio,
                 videos = pickVideoOptions(playable + listOfNotNull(hls)),
+                related = with(OnlineSearch) { info.relatedItems.toOnlineItems() },
             )
         }
 

@@ -55,4 +55,8 @@
     <string name="music_mode_video">Video</string>
     <string name="music_quality_height">%1$dp</string>
     <string name="music_quality_auto">Auto</string>
+    <string name="music_up_next_empty">No recommendations yet</string>
+    <string name="music_up_next_move_up">Move up</string>
+    <string name="music_up_next_move_down">Move down</string>
+    <string name="music_up_next_remove">Remove from Up Next</string>
 </resources>

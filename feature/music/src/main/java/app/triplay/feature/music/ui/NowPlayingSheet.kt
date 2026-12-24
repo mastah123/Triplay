@@ -52,7 +52,9 @@ internal fun NowPlayingSheet(state: NowPlayingState, onDismiss: () -> Unit) {
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (showQueue) {
+            if (showQueue && state.isOnline) {
+                UpNextList()
+            } else if (showQueue) {
                 QueueList(
                     queue = queue,
                     currentIndex = state.currentIndex,
