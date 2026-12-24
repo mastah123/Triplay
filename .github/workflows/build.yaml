@@ -43,6 +43,15 @@ jobs:
       - name: Build debug APKs
         run: ./gradlew assembleDebug
 
+      - name: Cache Robolectric Android jar
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-11-robolectric-6757853-i7
+
+      - name: Fetch Robolectric Android jar
+        run: bash .github/scripts/fetch-robolectric.sh 11-robolectric-6757853-i7
+
       - name: Run local tests
         env:
           JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
