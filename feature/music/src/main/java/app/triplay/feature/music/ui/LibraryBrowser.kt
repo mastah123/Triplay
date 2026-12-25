@@ -26,6 +26,7 @@ import app.triplay.feature.music.data.searchArtists
 import app.triplay.feature.music.data.searchSongs
 import app.triplay.feature.music.data.sortSongs
 import app.triplay.feature.music.lastplayed.LastPlayed
+import app.triplay.feature.music.lastplayed.LastPlayedEntry
 import app.triplay.feature.music.settings.MusicSettings
 
 private const val PLAYLISTS_TAB = 4
@@ -39,7 +40,11 @@ private val tabTitles = listOf(
 )
 
 @Composable
-internal fun LibraryBrowser(library: LibraryState.Ready, currentMediaId: String?) {
+internal fun LibraryBrowser(
+    library: LibraryState.Ready,
+    currentMediaId: String?,
+    onResumeOnline: (LastPlayedEntry) -> Unit,
+) {
     val playlists by MusicPlaylists.state.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(value = 0) }
     var selectedAlbumId by rememberSaveable { mutableStateOf<Long?>(value = null) }
@@ -127,6 +132,7 @@ internal fun LibraryBrowser(library: LibraryState.Ready, currentMediaId: String?
                     playLastSong(
                         context = context,
                         songs = library.songs,
+                        onResumeOnline = onResumeOnline,
                     )
                 },
                 onToggleSearch = {

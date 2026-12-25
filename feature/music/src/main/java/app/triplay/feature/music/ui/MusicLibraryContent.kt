@@ -14,11 +14,12 @@ import app.triplay.feature.music.R
 import app.triplay.feature.music.data.LibraryState
 import app.triplay.feature.music.data.MusicLibrary
 import app.triplay.feature.music.data.MusicPlaylists
+import app.triplay.feature.music.lastplayed.LastPlayedEntry
 import app.triplay.feature.music.playback.MusicController
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 
 @Composable
-internal fun MusicLibraryContent() {
+internal fun MusicLibraryContent(onResumeOnline: (LastPlayedEntry) -> Unit) {
     val context = LocalContext.current
     val libraryState by MusicLibrary.state.collectAsStateWithLifecycle()
     val nowPlaying by MusicController.state.collectAsStateWithLifecycle()
@@ -47,6 +48,7 @@ internal fun MusicLibraryContent() {
                     LibraryBrowser(
                         library = state,
                         currentMediaId = nowPlaying.mediaId,
+                        onResumeOnline = onResumeOnline,
                     )
                 }
             }

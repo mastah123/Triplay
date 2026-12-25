@@ -4,14 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,27 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.triplay.feature.music.R
-import app.triplay.feature.music.playback.ItemComment
 import app.triplay.feature.music.playback.ItemDetails
 import app.triplay.feature.music.playback.OnlineInfo
 import java.text.NumberFormat
-
-@Composable
-internal fun CommentsPanel(pageUrl: String, serviceName: String) {
-    Loaded(
-        key = pageUrl,
-        load = {
-            checkNotNull(OnlineInfo.source).comments(
-                pageUrl,
-                serviceName,
-            )
-        },
-    ) { comments -> CommentList(comments) }
-}
 
 @Composable
 internal fun DetailsPanel(pageUrl: String, serviceName: String) {
@@ -92,31 +73,6 @@ private fun <T> Loaded(key: String, load: suspend () -> T, content: @Composable 
 }
 
 @Composable
-private fun CommentList(comments: List<ItemComment>) {
-    if (comments.isEmpty()) {
-        Text(text = stringResource(R.string.music_no_comments))
-        return
-    }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(items = comments) { comment ->
-            ListItem(
-                overlineContent = { Text(text = "${comment.author} • ${comment.date}") },
-                headlineContent = {
-                    Text(
-                        text = comment.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
-                supportingContent = {
-                    if (comment.likes > 0) Text(text = likesLabel(comment.likes.toLong()))
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
-        }
-    }
-}
-
-@Composable
 private fun DetailsText(details: ItemDetails) {
     Column(
         modifier = Modifier
@@ -155,7 +111,7 @@ private fun DetailsText(details: ItemDetails) {
 }
 
 @Composable
-private fun likesLabel(likes: Long): String = stringResource(
+internal fun likesLabel(likes: Long): String = stringResource(
     R.string.music_likes,
     NumberFormat.getIntegerInstance().format(likes),
 )

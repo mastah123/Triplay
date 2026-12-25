@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-24
+
+### Added
+- Load more comments and show replies.
+
+### Changed
+- The Music play button also resumes online items.
+
 ## [0.15.0] - 2026-12-24
 
 ### Added
