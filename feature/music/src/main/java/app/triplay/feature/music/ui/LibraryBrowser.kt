@@ -128,13 +128,6 @@ internal fun LibraryBrowser(
         else -> Column {
             MusicHeader(
                 sort = settings.songSort,
-                onPlayLast = {
-                    playLastSong(
-                        context = context,
-                        songs = library.songs,
-                        onResumeOnline = onResumeOnline,
-                    )
-                },
                 onToggleSearch = {
                     isSearching = !isSearching
                     query = ""
@@ -176,6 +169,13 @@ internal fun LibraryBrowser(
                         settings.songSort,
                     ),
                     currentMediaId = currentMediaId,
+                    onPlayLast = {
+                        playLastSong(
+                            context = context,
+                            songs = library.songs,
+                            onResumeOnline = onResumeOnline,
+                        )
+                    },
                 )
 
                 1 -> {

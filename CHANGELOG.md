@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-25
+
+### Changed
+- The Music header matches the Videos header.
+- The floating shuffle button is now the play-last button.
+
 ## [0.16.0] - 2026-12-24
 
 ### Added
