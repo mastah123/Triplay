@@ -14,7 +14,6 @@ import app.triplay.feature.music.playback.defaultVideoHeight
 import app.triplay.feature.music.settings.MusicSettings
 import app.triplay.feature.music.util.showMessage
 import app.triplay.feature.online.R
-import app.triplay.feature.online.data.OnlineDownloads
 import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.PlaybackStreams
 import app.triplay.feature.online.data.StreamResolver
@@ -134,47 +133,11 @@ internal fun startOnlineStream(
     )
 }
 
-/** Saves the item's audio or video to the device through the system download manager. */
-internal suspend fun downloadOnline(
-    context: Context,
-    service: OnlineService,
-    item: OnlineItem,
-    asVideo: Boolean,
-) {
-    val isTracked = OnlineDownloads.isTracked(
-        item.url,
-        asVideo,
-    )
-    if (isTracked) {
-        context.showMessage(R.string.online_download_exists)
-        return
-    }
-    val option = resolveStream(
-        context = context,
-        missingMessage = R.string.online_download_unavailable,
-    ) {
-        StreamResolver.resolveDownload(
-            service,
-            item.url,
-            asVideo,
-        )
-    } ?: return
-
-    val started = OnlineDownloads.enqueue(
-        context,
-        item,
-        option,
-        asVideo,
-    )
-    context.showMessage(
-        if (started) R.string.online_download_started else R.string.online_download_unavailable,
-    )
-}
-
 /** Plays a finished download in the matching player. */
 internal fun playDownload(context: Context, record: DownloadRecord) {
     val manager = context.getSystemService(DownloadManager::class.java)
-    val uri = manager.getUriForDownloadedFile(record.downloadId)
+    val uri = record.mergedUri?.let(Uri::parse)
+        ?: manager.getUriForDownloadedFile(record.downloadId)
     if (uri == null) {
         context.showMessage(R.string.online_download_missing)
         return

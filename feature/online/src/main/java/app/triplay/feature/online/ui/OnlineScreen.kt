@@ -29,6 +29,7 @@ import app.triplay.feature.online.data.OnlineDownloads
 import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.OnlineSearchController
 import app.triplay.feature.online.model.OnlineItem
+import app.triplay.feature.online.model.OnlineService
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 import kotlinx.coroutines.launch
 
@@ -61,6 +62,10 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
         }
     }
 
+    var downloadRequest by remember {
+        mutableStateOf<Triple<OnlineItem, OnlineService, Boolean>?>(value = null)
+    }
+    LaunchedEffect(key1 = Unit) { OnlineDownloads.load(context) }
     val handler = OnlineActionHandler(
         resolvingUrl = resolvingUrl,
         onPlay = { item, service, asVideo, siblings ->
@@ -83,16 +88,22 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
             }
         },
         onDownload = { item, service, asVideo ->
-            launchResolving(item) {
-                downloadOnline(
-                    context,
-                    service,
-                    item,
-                    asVideo,
-                )
-            }
+            downloadRequest = Triple(
+                item,
+                service,
+                asVideo,
+            )
         },
     )
+
+    downloadRequest?.let { (item, service, asVideo) ->
+        DownloadDialog(
+            item = item,
+            service = service,
+            onlyVideo = asVideo,
+            onDismiss = { downloadRequest = null },
+        )
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),

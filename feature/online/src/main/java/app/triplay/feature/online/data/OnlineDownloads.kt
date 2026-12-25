@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Environment
 import app.triplay.feature.music.playback.StreamHttp
 import app.triplay.feature.online.model.DownloadRecord
+import app.triplay.feature.online.model.NO_PART
 import app.triplay.feature.online.model.OnlineItem
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,7 @@ internal object OnlineDownloads {
 
     private const val FILE_NAME = "online_downloads.json"
     private const val FOLDER = "Triplay"
+    private const val PARTS_FOLDER = "parts"
 
     private val store = JsonListFile(
         DownloadRecord.serializer(),
@@ -55,62 +57,111 @@ internal object OnlineDownloads {
         it.url == url && it.isVideo == isVideo
     }
 
-    /** Starts the download of [option] and remembers it. Returns false if it could not start. */
-    fun enqueue(
-        context: Context,
-        item: OnlineItem,
-        option: StreamOption,
-        isVideo: Boolean,
-    ): Boolean {
-        val manager = context.getSystemService(DownloadManager::class.java)
+    /** Starts the download of [choice] and remembers it. Returns false if it could not start. */
+    fun enqueue(context: Context, item: OnlineItem, choice: DownloadChoice): Boolean {
+        val audio = choice.audio
         val fileName = buildDownloadFileName(
             item.title,
             item.url,
-            option.extension,
+            choice.stream.extension,
         )
-        val request = DownloadManager.Request(Uri.parse(option.url))
-            .setTitle(fileName)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .addRequestHeader(
-                "User-Agent",
-                StreamHttp.USER_AGENT,
-            )
-        val directory = if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            request.setDestinationInExternalPublicDir(
-                Environment.DIRECTORY_DOWNLOADS,
-                "$FOLDER/$fileName",
-            )
-        } else {
-            request.setDestinationInExternalFilesDir(
-                context,
-                directory,
-                fileName,
-            )
-        }
-        val downloadId = try {
-            manager.enqueue(request)
-        } catch (exception: IllegalArgumentException) {
-            return false
-        } catch (exception: IllegalStateException) {
-            return false
+        val videoId = start(
+            context = context,
+            url = choice.stream.url,
+            fileName = fileName,
+            isVideo = choice.isVideo,
+            isPart = audio != null,
+        ) ?: return false
+        var audioId = NO_PART
+        if (audio != null) {
+            audioId = start(
+                context = context,
+                url = audio.url,
+                fileName = "$fileName.${audio.extension}",
+                isVideo = false,
+                isPart = true,
+            ) ?: run {
+                context.getSystemService(DownloadManager::class.java).remove(videoId)
+                return false
+            }
         }
         val record = DownloadRecord(
-            downloadId = downloadId,
+            downloadId = videoId,
             url = item.url,
             title = item.title,
             uploader = item.uploader,
             thumbnailUrl = item.thumbnailUrl,
-            isVideo = isVideo,
+            isVideo = choice.isVideo,
             startedAt = System.currentTimeMillis(),
+            audioDownloadId = audioId,
         )
         change { listOf(record) + it }
         return true
     }
 
+    /** Hands one file to the system. A part stays private to the app until it is joined. */
+    private fun start(
+        context: Context,
+        url: String,
+        fileName: String,
+        isVideo: Boolean,
+        isPart: Boolean,
+    ): Long? {
+        val request = DownloadManager.Request(Uri.parse(url))
+            .setTitle(fileName)
+            .addRequestHeader(
+                "User-Agent",
+                StreamHttp.USER_AGENT,
+            )
+        if (isPart) {
+            request.setDestinationInExternalFilesDir(
+                context,
+                PARTS_FOLDER,
+                fileName,
+            )
+        } else {
+            request.setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED,
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                request.setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "$FOLDER/$fileName",
+                )
+            } else {
+                request.setDestinationInExternalFilesDir(
+                    context,
+                    if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC,
+                    fileName,
+                )
+            }
+        }
+        return try {
+            context.getSystemService(DownloadManager::class.java).enqueue(request)
+        } catch (exception: IllegalArgumentException) {
+            null
+        } catch (exception: IllegalStateException) {
+            null
+        }
+    }
+
+    /** Saves the outcome of joining a record's parts. */
+    fun update(record: DownloadRecord) {
+        change { list -> list.map { if (it.downloadId == record.downloadId) record else it } }
+    }
+
     /** Stops the download if needed, deletes its file and forgets it. */
     fun remove(context: Context, record: DownloadRecord) {
-        context.getSystemService(DownloadManager::class.java).remove(record.downloadId)
+        val manager = context.getSystemService(DownloadManager::class.java)
+        manager.remove(record.downloadId)
+        if (record.audioDownloadId != NO_PART) manager.remove(record.audioDownloadId)
+        record.mergedUri?.let {
+            context.contentResolver.delete(
+                Uri.parse(it),
+                null,
+                null,
+            )
+        }
         change { list -> list.filterNot { it.downloadId == record.downloadId } }
     }
 

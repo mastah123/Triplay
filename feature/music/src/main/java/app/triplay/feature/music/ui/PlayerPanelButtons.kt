@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Comment
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +22,7 @@ internal fun PlayerPanelButtons(
     selected: PlayerPanel,
     isOnline: Boolean,
     onSelect: (PlayerPanel) -> Unit,
+    onDownload: () -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth()) {
         PanelButton(
@@ -45,6 +47,13 @@ internal fun PlayerPanelButtons(
                 selected = selected,
                 onSelect = onSelect,
             )
+            IconButton(onClick = onDownload) {
+                Icon(
+                    imageVector = Icons.Rounded.Download,
+                    contentDescription = stringResource(R.string.music_download),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

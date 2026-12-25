@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-25
+
+### Added
+- A quality list when downloading: video resolutions and audio formats.
+- Download button in the player for online items.
+- Higher video resolutions on Android 10 and newer, joined with sound on the phone.
+
 ## [0.16.1] - 2026-12-25
 
 ### Changed

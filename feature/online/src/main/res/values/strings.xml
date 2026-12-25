@@ -52,4 +52,8 @@
     <string name="online_clear">Clear</string>
     <string name="online_remove">Remove</string>
     <string name="online_cancel">Cancel</string>
+    <string name="online_download_quality">Choose quality</string>
+    <string name="online_download_video_choice">Video %1$dp · %2$s</string>
+    <string name="online_download_audio_choice">Audio %1$s · %2$d kbps</string>
+    <string name="online_status_joining">Joining video and audio</string>
 </resources>

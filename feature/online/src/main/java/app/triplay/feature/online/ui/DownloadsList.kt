@@ -28,11 +28,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.triplay.feature.online.R
+import app.triplay.feature.online.data.DownloadMerger
 import app.triplay.feature.online.data.DownloadProgress
 import app.triplay.feature.online.data.DownloadState
 import app.triplay.feature.online.data.DownloadStatus
 import app.triplay.feature.online.data.OnlineDownloads
 import app.triplay.feature.online.model.DownloadRecord
+import app.triplay.feature.online.model.NO_PART
 import kotlinx.coroutines.delay
 
 private const val POLL_INTERVAL_MS = 1000L
@@ -42,14 +44,27 @@ internal fun DownloadsList(records: List<DownloadRecord>) {
     val context = LocalContext.current
     var recordToRemove by remember { mutableStateOf<DownloadRecord?>(value = null) }
     val statuses by produceState(
-        initialValue = emptyMap<Long, DownloadStatus>(),
+        initialValue = emptyMap<Long, DownloadStatus?>(),
         key1 = records,
     ) {
         while (true) {
-            value = DownloadProgress.query(
+            DownloadMerger.mergeFinished(context)
+            val ids = records.flatMap {
+                listOf(
+                    it.downloadId,
+                    it.audioDownloadId,
+                )
+            }
+            val found = DownloadProgress.query(
                 context,
-                records.map { it.downloadId },
+                ids.filter { it != NO_PART },
             )
+            value = records.associate {
+                it.downloadId to combinedStatus(
+                    it,
+                    found,
+                )
+            }
             delay(POLL_INTERVAL_MS)
         }
     }
@@ -87,6 +102,30 @@ internal fun DownloadsList(records: List<DownloadRecord>) {
             onDismiss = { recordToRemove = null },
         )
     }
+}
+
+/** One status for a record, whether it is a single file or two parts waiting to be joined. */
+private fun combinedStatus(
+    record: DownloadRecord,
+    found: Map<Long, DownloadStatus>,
+): DownloadStatus? {
+    val main = found[record.downloadId]
+    if (record.audioDownloadId == NO_PART) return main
+    val sound = found[record.audioDownloadId]
+    val state = when {
+        record.mergedUri != null -> DownloadState.DONE
+        record.mergeFailed -> DownloadState.FAILED
+        main?.state == DownloadState.DONE && sound?.state == DownloadState.DONE ->
+            DownloadState.JOINING
+
+        main?.state == DownloadState.DONE -> sound?.state
+        else -> main?.state
+    } ?: DownloadState.WAITING
+    return DownloadStatus(
+        state = state,
+        bytes = main?.bytes ?: 0L,
+        totalBytes = main?.totalBytes ?: 0L,
+    )
 }
 
 @Composable
@@ -173,6 +212,7 @@ private fun statusText(status: DownloadStatus?): String = when (status?.state) {
     DownloadState.FAILED -> stringResource(R.string.online_status_failed)
 
     DownloadState.MISSING -> stringResource(R.string.online_status_missing)
+    DownloadState.JOINING -> stringResource(R.string.online_status_joining)
 }
 
 private const val PERCENT_SCALE = 100f

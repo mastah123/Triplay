@@ -5,7 +5,7 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal enum class DownloadState { WAITING, RUNNING, PAUSED, DONE, FAILED, MISSING }
+internal enum class DownloadState { WAITING, RUNNING, PAUSED, DONE, FAILED, MISSING, JOINING }
 
 internal data class DownloadStatus(
     val state: DownloadState,

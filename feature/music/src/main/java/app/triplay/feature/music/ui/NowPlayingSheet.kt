@@ -32,10 +32,18 @@ import app.triplay.feature.music.playback.QueueItem
 @Composable
 internal fun NowPlayingSheet(state: NowPlayingState, onDismiss: () -> Unit) {
     val queue by MusicController.queue.collectAsStateWithLifecycle()
+    var isDownloading by rememberSaveable { mutableStateOf(value = false) }
     var panel by rememberSaveable { mutableStateOf(value = PlayerPanel.MEDIA) }
     val isQueueOrMedia = panel == PlayerPanel.MEDIA || panel == PlayerPanel.QUEUE
     val shownPanel = if (state.isOnline || isQueueOrMedia) panel else PlayerPanel.MEDIA
 
+    val pageUrl = state.pageUrl
+    if (isDownloading && pageUrl != null) {
+        OnlineDownloadUi.picker?.invoke(
+            pageUrl,
+            state.serviceName.orEmpty(),
+        ) { isDownloading = false }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -84,6 +92,7 @@ internal fun NowPlayingSheet(state: NowPlayingState, onDismiss: () -> Unit) {
                 selected = shownPanel,
                 isOnline = state.isOnline,
                 onSelect = { panel = it },
+                onDownload = { isDownloading = true },
             )
             Spacer(modifier = Modifier.height(8.dp))
         }

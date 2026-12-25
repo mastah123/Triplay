@@ -8,6 +8,7 @@ import app.triplay.feature.music.playback.PlaybackEnded
 import app.triplay.feature.music.playback.UpNext
 import app.triplay.feature.music.playback.UpNextEntry
 import app.triplay.feature.music.settings.MusicSettings
+import app.triplay.feature.music.ui.OnlineDownloadUi
 import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.OnlineInfoLoader
 import app.triplay.feature.online.data.StreamResolver
@@ -80,6 +81,13 @@ internal object OnlineAutoNext {
         isListening = true
         MusicSettings.initialize(context)
         OnlineInfo.source = OnlineInfoLoader
+        OnlineDownloadUi.picker = { pageUrl, serviceName, onDismiss ->
+            PlayerDownloadDialog(
+                pageUrl = pageUrl,
+                serviceName = serviceName,
+                onDismiss = onDismiss,
+            )
+        }
         scope.launch {
             UpNext.backRequests.collect { goBack() }
         }

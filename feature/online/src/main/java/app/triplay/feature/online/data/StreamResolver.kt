@@ -25,23 +25,6 @@ internal object StreamResolver {
             pickBestAudio(options)
         }
 
-    suspend fun resolveVideo(service: OnlineService, url: String): StreamOption? =
-        withContext(Dispatchers.IO) {
-            val info = loadInfo(
-                service,
-                url,
-            )
-            val options = info.videoStreams
-                .filterNot { it.isVideoOnly }
-                .mapNotNull {
-                    it.toOption(
-                        bitrate = 0,
-                        height = it.height,
-                    )
-                } + listOfNotNull(hlsOption(info))
-            pickBestVideo(options)
-        }
-
     /** The audio stream and every video quality, from a single page load. */
     suspend fun resolvePlayback(service: OnlineService, url: String): PlaybackStreams? =
         withContext(Dispatchers.IO) {
@@ -73,24 +56,36 @@ internal object StreamResolver {
             )
         }
 
-    /** A direct (non-HLS) stream that can be saved to a file, or null if there is none. */
-    suspend fun resolveDownload(
+    /** Every quality of an item that can be saved to the device. */
+    suspend fun resolveDownloads(
         service: OnlineService,
         url: String,
-        isVideo: Boolean,
-    ): StreamOption? {
-        val option = if (isVideo) {
-            resolveVideo(
-                service,
-                url,
-            )
-        } else {
-            resolveAudio(
-                service,
-                url,
+        canJoin: Boolean,
+    ): List<DownloadChoice> = withContext(Dispatchers.IO) {
+        val info = loadInfo(
+            service,
+            url,
+        )
+        val audios = info.audioStreams.mapNotNull {
+            it.toOption(
+                bitrate = it.averageBitrate,
+                height = 0,
             )
         }
-        return option?.takeUnless { it.isHls }
+        val videos = (info.videoStreams + info.videoOnlyStreams).mapNotNull {
+            it.toOption(
+                bitrate = 0,
+                height = it.height,
+            )?.copy(
+                videoOnly = it.isVideoOnly,
+                codec = it.codec.orEmpty(),
+            )
+        }
+        downloadChoices(
+            videos = videos,
+            audios = audios,
+            canJoin = canJoin,
+        )
     }
 
     private fun loadInfo(service: OnlineService, url: String): StreamInfo {

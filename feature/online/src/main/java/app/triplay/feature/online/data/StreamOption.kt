@@ -8,6 +8,7 @@ internal data class StreamOption(
     val height: Int,
     val extension: String = "",
     val videoOnly: Boolean = false,
+    val codec: String = "",
 )
 
 /** Best audio: the highest-bitrate direct stream, otherwise the first HLS stream. */
