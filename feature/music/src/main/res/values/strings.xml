@@ -81,4 +81,12 @@
     <string name="music_show_replies">Show replies</string>
     <string name="music_show_reply_count">Show replies (%1$d)</string>
     <string name="music_download">Download</string>
+    <string name="music_tab_player">Player</string>
+    <string name="music_tab_playlist">Playlist</string>
+    <string name="music_tab_lyrics">Lyrics</string>
+    <string name="music_no_lyrics">No lyrics yet</string>
+    <string name="music_lyrics_choose">Choose file</string>
+    <string name="music_lyrics_remove">Remove</string>
+    <string name="music_lyrics_online">Search online</string>
+    <string name="music_lyrics_unreadable">That file could not be read</string>
 </resources>

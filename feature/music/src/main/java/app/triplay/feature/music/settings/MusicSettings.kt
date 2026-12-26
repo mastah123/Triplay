@@ -13,6 +13,7 @@ data class MusicSettingsState(
     val autoNextOnline: Boolean = true,
     val preferredVideoHeight: Int = DEFAULT_VIDEO_HEIGHT,
     val songSort: SongSort = SongSort.TITLE,
+    val onlineLyrics: Boolean = false,
 )
 
 private const val DEFAULT_VIDEO_HEIGHT = 720
@@ -26,6 +27,7 @@ object MusicSettings {
     private const val KEY_AUTO_NEXT_ONLINE = "auto_next_online"
     private const val KEY_VIDEO_HEIGHT = "preferred_video_height"
     private const val KEY_SONG_SORT = "song_sort"
+    private const val KEY_ONLINE_LYRICS = "online_lyrics"
 
     private val stateInternal = MutableStateFlow(value = MusicSettingsState())
     val state: StateFlow<MusicSettingsState> = stateInternal.asStateFlow()
@@ -63,6 +65,10 @@ object MusicSettings {
                     null,
                 )
             } ?: SongSort.TITLE,
+            onlineLyrics = saved.getBoolean(
+                KEY_ONLINE_LYRICS,
+                false,
+            ),
         )
     }
 
@@ -84,6 +90,10 @@ object MusicSettings {
 
     fun setSongSort(context: Context, sort: SongSort) {
         update(context) { it.copy(songSort = sort) }
+    }
+
+    fun setOnlineLyrics(context: Context, enabled: Boolean) {
+        update(context) { it.copy(onlineLyrics = enabled) }
     }
 
     fun reset(context: Context) {
@@ -114,6 +124,10 @@ object MusicSettings {
             ?.putString(
                 KEY_SONG_SORT,
                 updated.songSort.name,
+            )
+            ?.putBoolean(
+                KEY_ONLINE_LYRICS,
+                updated.onlineLyrics,
             )
             ?.apply()
     }

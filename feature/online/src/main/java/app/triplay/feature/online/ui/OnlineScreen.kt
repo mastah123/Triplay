@@ -1,15 +1,12 @@
 package app.triplay.feature.online.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.playback.MusicController
@@ -105,6 +101,8 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
         )
     }
 
+    BackHandler(enabled = section != OnlineSection.HOME) { section = OnlineSection.HOME }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -112,21 +110,12 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .padding(bottom = LocalNavigationBottomPadding.current),
         ) {
-            PrimaryScrollableTabRow(
-                selectedTabIndex = section.ordinal,
-                edgePadding = 0.dp,
-            ) {
-                OnlineSection.entries.forEach { entry ->
-                    Tab(
-                        selected = entry == section,
-                        onClick = { section = entry },
-                        text = { Text(text = stringResource(entry.titleRes)) },
-                    )
-                }
-            }
+            OnlineHeader(
+                section = section,
+                onSelect = { section = it },
+            )
             Column(modifier = Modifier.weight(weight = 1f)) {
                 when (section) {
                     OnlineSection.HOME -> HomeFeed(handler = handler)

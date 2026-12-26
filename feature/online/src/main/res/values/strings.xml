@@ -56,4 +56,6 @@
     <string name="online_download_video_choice">Video %1$dp · %2$s</string>
     <string name="online_download_audio_choice">Audio %1$s · %2$d kbps</string>
     <string name="online_status_joining">Joining video and audio</string>
+    <string name="online_back">Back</string>
+    <string name="online_more">More</string>
 </resources>

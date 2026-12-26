@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-26
+
+### Added
+- Lyrics tab: choose a `.lrc` or text file, or switch on online lookup (LRCLIB).
+
+### Changed
+- The player has Player, Playlist, Lyrics, Comments and Details tabs.
+- The Online tab has a title bar with search and a menu for History, Downloads and Network.
+
 ## [0.17.0] - 2026-12-25
 
 ### Added
