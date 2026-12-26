@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.triplay.feature.music.R
 import app.triplay.feature.music.data.MusicPlaylists
 import app.triplay.feature.music.model.Playlist
+import app.triplay.feature.music.model.SavedTrack
 import app.triplay.feature.music.model.Song
 import app.triplay.feature.music.util.showMessage
 
@@ -93,6 +95,41 @@ internal fun DeletePlaylistDialog(
 
 @Composable
 internal fun AddToPlaylistDialog(song: Song, onDismiss: () -> Unit) {
+    PlaylistPicker(
+        contains = { song.id in it.songIds },
+        onAdd = { playlistId ->
+            MusicPlaylists.addSong(
+                playlistId,
+                song.id,
+            )
+        },
+        onDismiss = onDismiss,
+    )
+}
+
+/** Puts an online item in a playlist. */
+@Composable
+fun AddTrackDialog(track: SavedTrack, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    LaunchedEffect(key1 = Unit) { MusicPlaylists.load(context) }
+    PlaylistPicker(
+        contains = { playlist -> playlist.tracks.any { it.url == track.url } },
+        onAdd = { playlistId ->
+            MusicPlaylists.addTrack(
+                playlistId,
+                track,
+            )
+        },
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun PlaylistPicker(
+    contains: (Playlist) -> Boolean,
+    onAdd: (playlistId: Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
     val playlists by MusicPlaylists.state.collectAsStateWithLifecycle()
     var isCreating by remember { mutableStateOf(value = false) }
@@ -101,10 +138,7 @@ internal fun AddToPlaylistDialog(song: Song, onDismiss: () -> Unit) {
         NamePlaylistDialog(
             onConfirm = { name ->
                 val playlistId = MusicPlaylists.create(name)
-                MusicPlaylists.addSong(
-                    playlistId,
-                    song.id,
-                )
+                onAdd(playlistId)
                 context.showMessage(
                     R.string.music_added_to_playlist,
                     name,
@@ -142,16 +176,13 @@ internal fun AddToPlaylistDialog(song: Song, onDismiss: () -> Unit) {
                 ) { playlist ->
                     ListItem(
                         modifier = Modifier.clickable {
-                            if (song.id in playlist.songIds) {
+                            if (contains(playlist)) {
                                 context.showMessage(
                                     R.string.music_already_in_playlist,
                                     playlist.name,
                                 )
                             } else {
-                                MusicPlaylists.addSong(
-                                    playlist.id,
-                                    song.id,
-                                )
+                                onAdd(playlist.id)
                                 context.showMessage(
                                     R.string.music_added_to_playlist,
                                     playlist.name,

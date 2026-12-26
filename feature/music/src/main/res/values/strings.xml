@@ -89,4 +89,9 @@
     <string name="music_lyrics_remove">Remove</string>
     <string name="music_lyrics_online">Search online</string>
     <string name="music_lyrics_unreadable">That file could not be read</string>
+    <string name="music_favorite">Favorite</string>
+    <string name="music_sleep_timer">Sleep timer</string>
+    <string name="music_sleep_minutes">%1$d minutes</string>
+    <string name="music_sleep_end">End of this song</string>
+    <string name="music_sleep_off">Turn off timer</string>
 </resources>

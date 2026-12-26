@@ -58,4 +58,7 @@
     <string name="online_status_joining">Joining video and audio</string>
     <string name="online_back">Back</string>
     <string name="online_more">More</string>
+    <string name="online_add_favorite">Add to favorites</string>
+    <string name="online_remove_favorite">Remove from favorites</string>
+    <string name="online_add_playlist">Add to playlist</string>
 </resources>

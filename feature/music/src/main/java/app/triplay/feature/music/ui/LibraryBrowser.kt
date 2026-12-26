@@ -111,9 +111,17 @@ internal fun LibraryBrowser(
             title = playlist.name,
             subtitle = pluralStringResource(
                 R.plurals.music_song_count,
-                playlist.songIds.size,
-                playlist.songIds.size,
+                playlist.size,
+                playlist.size,
             ),
+            tracks = playlist.tracks,
+            onPlayTrack = { onResumeOnline(it.toLastPlayedEntry()) },
+            onRemoveTrack = {
+                MusicPlaylists.removeTrack(
+                    playlist.id,
+                    it.url,
+                )
+            },
             songs = playlist.songIds.mapNotNull { songsById[it] },
             currentMediaId = currentMediaId,
             onBack = { selectedPlaylistId = null },

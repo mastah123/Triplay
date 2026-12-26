@@ -14,15 +14,22 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.triplay.feature.music.data.MusicPlaylists
+import app.triplay.feature.music.model.FAVORITES_ID
+import app.triplay.feature.music.model.SavedTrack
+import app.triplay.feature.music.ui.AddTrackDialog
 import app.triplay.feature.music.util.formatDuration
 import app.triplay.feature.online.R
 import app.triplay.feature.online.model.OnlineItem
@@ -68,6 +75,13 @@ internal fun OnlineItemRow(
                 )
             } else {
                 ItemMenu(
+                    track = SavedTrack(
+                        url = item.url,
+                        title = item.title,
+                        artist = item.uploader,
+                        artworkUrl = item.thumbnailUrl,
+                        service = service.name,
+                    ),
                     hasVideo = service.hasVideo,
                     actions = actions,
                 )
@@ -93,8 +107,21 @@ private fun subtitle(item: OnlineItem): String {
 }
 
 @Composable
-private fun ItemMenu(hasVideo: Boolean, actions: ItemActions) {
+private fun ItemMenu(track: SavedTrack, hasVideo: Boolean, actions: ItemActions) {
     var isExpanded by remember { mutableStateOf(value = false) }
+    var isAdding by remember { mutableStateOf(value = false) }
+    val context = LocalContext.current
+    val playlists by MusicPlaylists.state.collectAsStateWithLifecycle()
+    val isFavorite = playlists.any { list ->
+        list.id == FAVORITES_ID && list.tracks.any { it.url == track.url }
+    }
+    LaunchedEffect(key1 = Unit) { MusicPlaylists.load(context) }
+    if (isAdding) {
+        AddTrackDialog(
+            track = track,
+            onDismiss = { isAdding = false },
+        )
+    }
     Box {
         IconButton(onClick = { isExpanded = true }) {
             Icon(
@@ -138,6 +165,24 @@ private fun ItemMenu(hasVideo: Boolean, actions: ItemActions) {
                     },
                 )
             }
+            MenuEntry(
+                labelRes = if (isFavorite) {
+                    R.string.online_remove_favorite
+                } else {
+                    R.string.online_add_favorite
+                },
+                onClick = {
+                    isExpanded = false
+                    MusicPlaylists.toggleFavorite(track)
+                },
+            )
+            MenuEntry(
+                labelRes = R.string.online_add_playlist,
+                onClick = {
+                    isExpanded = false
+                    isAdding = true
+                },
+            )
             actions.onRemove?.let { remove ->
                 MenuEntry(
                     labelRes = R.string.online_remove_from_history,

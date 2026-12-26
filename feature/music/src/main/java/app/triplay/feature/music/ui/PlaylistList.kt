@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.triplay.feature.music.R
 import app.triplay.feature.music.data.MusicPlaylists
+import app.triplay.feature.music.model.FAVORITES_ID
 import app.triplay.feature.music.model.Playlist
 
 @Composable
@@ -62,8 +63,8 @@ internal fun PlaylistList(playlists: List<Playlist>, onPlaylistClick: (Playlist)
                     Text(
                         text = pluralStringResource(
                             R.plurals.music_song_count,
-                            playlist.songIds.size,
-                            playlist.songIds.size,
+                            playlist.size,
+                            playlist.size,
                         ),
                     )
                 },
@@ -74,11 +75,13 @@ internal fun PlaylistList(playlists: List<Playlist>, onPlaylistClick: (Playlist)
                     )
                 },
                 trailingContent = {
-                    IconButton(onClick = { playlistToDelete = playlist }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Delete,
-                            contentDescription = stringResource(R.string.music_delete),
-                        )
+                    if (playlist.id != FAVORITES_ID) {
+                        IconButton(onClick = { playlistToDelete = playlist }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = stringResource(R.string.music_delete),
+                            )
+                        }
                     }
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),

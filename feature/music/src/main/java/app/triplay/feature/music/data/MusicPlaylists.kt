@@ -1,7 +1,9 @@
 package app.triplay.feature.music.data
 
 import android.content.Context
+import app.triplay.feature.music.model.FAVORITES_ID
 import app.triplay.feature.music.model.Playlist
+import app.triplay.feature.music.model.SavedTrack
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,53 @@ object MusicPlaylists {
         val updated = stateInternal.updateAndGet { it.withNewPlaylist(name) }
         persist()
         return updated.last().id
+    }
+
+    fun addTrack(playlistId: Long, track: SavedTrack) = change {
+        val lists = if (playlistId == FAVORITES_ID) it.withFavorites() else it
+        lists.withTrack(
+            playlistId,
+            track,
+        )
+    }
+
+    fun removeTrack(playlistId: Long, url: String) = change {
+        it.withoutTrack(
+            playlistId,
+            url,
+        )
+    }
+
+    fun toggleFavorite(songId: Long) {
+        val favorites = state.value.firstOrNull { it.id == FAVORITES_ID }
+        if (favorites != null && songId in favorites.songIds) {
+            removeSong(
+                FAVORITES_ID,
+                songId,
+            )
+        } else {
+            change {
+                it.withFavorites().withSong(
+                    FAVORITES_ID,
+                    songId,
+                )
+            }
+        }
+    }
+
+    fun toggleFavorite(track: SavedTrack) {
+        val favorites = state.value.firstOrNull { it.id == FAVORITES_ID }
+        if (favorites != null && favorites.tracks.any { it.url == track.url }) {
+            removeTrack(
+                FAVORITES_ID,
+                track.url,
+            )
+        } else {
+            addTrack(
+                FAVORITES_ID,
+                track,
+            )
+        }
     }
 
     fun delete(playlistId: Long) = change { it.withoutPlaylist(playlistId) }

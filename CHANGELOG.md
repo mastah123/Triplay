@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-26
+
+### Added
+- Favorites, from the heart button or an online song's menu.
+- Online songs in playlists.
+- Sleep timer: 15, 30, 45 or 60 minutes, or the end of the song.
+
 ## [0.18.0] - 2026-12-26
 
 ### Added
