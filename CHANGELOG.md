@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-26
+
+### Fixed
+- Build error from a text resource defined twice.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added
