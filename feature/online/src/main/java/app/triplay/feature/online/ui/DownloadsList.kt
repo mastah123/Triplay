@@ -114,11 +114,14 @@ private fun combinedStatus(
     val sound = found[record.audioDownloadId]
     val state = when {
         record.mergedUri != null -> DownloadState.DONE
+
         record.mergeFailed -> DownloadState.FAILED
+
         main?.state == DownloadState.DONE && sound?.state == DownloadState.DONE ->
             DownloadState.JOINING
 
         main?.state == DownloadState.DONE -> sound?.state
+
         else -> main?.state
     } ?: DownloadState.WAITING
     return DownloadStatus(
@@ -212,6 +215,7 @@ private fun statusText(status: DownloadStatus?): String = when (status?.state) {
     DownloadState.FAILED -> stringResource(R.string.online_status_failed)
 
     DownloadState.MISSING -> stringResource(R.string.online_status_missing)
+
     DownloadState.JOINING -> stringResource(R.string.online_status_joining)
 }
 

@@ -51,9 +51,13 @@ internal fun searchTerms(title: String, artist: String): String {
         " ",
     ).substringBefore('|').trim()
     val needsArtist = " - " !in cleaned && !artist.startsWith("Unknown")
-    val terms = if (needsArtist) "$artist $cleaned" else cleaned.replace(
-        " - ",
-        " ",
-    )
+    val terms = if (needsArtist) {
+        "$artist $cleaned"
+    } else {
+        cleaned.replace(
+            " - ",
+            " ",
+        )
+    }
     return terms.split(' ').filter { it.isNotBlank() }.joinToString(" ")
 }
