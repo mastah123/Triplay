@@ -94,4 +94,11 @@
     <string name="music_sleep_minutes">%1$d minutes</string>
     <string name="music_sleep_end">End of this song</string>
     <string name="music_sleep_off">Turn off timer</string>
+    <string name="music_equalizer">Equalizer</string>
+    <string name="music_equalizer_on">Use equalizer</string>
+    <string name="music_equalizer_unavailable">The equalizer is not available on this device</string>
+    <string name="music_preset_flat">Flat</string>
+    <string name="music_preset_bass">Bass boost</string>
+    <string name="music_preset_vocal">Vocal</string>
+    <string name="music_preset_treble">Treble</string>
 </resources>

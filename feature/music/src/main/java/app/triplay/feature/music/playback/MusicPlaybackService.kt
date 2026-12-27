@@ -13,6 +13,8 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.triplay.feature.music.R
+import app.triplay.feature.music.equalizer.EqualizerEngine
+import app.triplay.feature.music.equalizer.EqualizerSettings
 import app.triplay.feature.music.settings.MusicSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,7 @@ import kotlinx.coroutines.launch
 class MusicPlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private val equalizer = EqualizerEngine()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
@@ -60,6 +63,12 @@ class MusicPlaybackService : MediaSessionService() {
         }
 
         player.addListener(PlaybackRecovery(player))
+        EqualizerSettings.initialize(this)
+        player.addListener(equalizer)
+        equalizer.attach(player.audioSessionId)
+        serviceScope.launch {
+            EqualizerSettings.state.collect(equalizer::apply)
+        }
         val sessionBuilder = MediaSession.Builder(
             this,
             OnlineSkipPlayer(player),
@@ -88,6 +97,7 @@ class MusicPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         serviceScope.cancel()
+        equalizer.release()
         mediaSession?.run {
             player.release()
             release()

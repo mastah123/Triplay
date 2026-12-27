@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,12 +29,13 @@ import app.triplay.feature.music.model.SavedTrack
 import app.triplay.feature.music.model.Song
 import app.triplay.feature.music.playback.NowPlayingState
 
-/** Favorite, add to playlist, sleep timer and, for online items, download. */
+/** Favorite, add to playlist, sleep timer, equalizer and, for online items, download. */
 @Composable
 internal fun PlayerActions(state: NowPlayingState, onDownload: () -> Unit) {
     val context = LocalContext.current
     val playlists by MusicPlaylists.state.collectAsStateWithLifecycle()
     var isAdding by remember { mutableStateOf(value = false) }
+    var isEqualizing by remember { mutableStateOf(value = false) }
     LaunchedEffect(key1 = Unit) { MusicPlaylists.load(context) }
 
     val track = state.pageUrl?.let {
@@ -85,6 +87,12 @@ internal fun PlayerActions(state: NowPlayingState, onDownload: () -> Unit) {
             }
         }
         SleepTimerButton()
+        IconButton(onClick = { isEqualizing = true }) {
+            Icon(
+                imageVector = Icons.Rounded.GraphicEq,
+                contentDescription = stringResource(R.string.music_equalizer),
+            )
+        }
         if (track != null) {
             IconButton(onClick = onDownload) {
                 Icon(
@@ -94,6 +102,8 @@ internal fun PlayerActions(state: NowPlayingState, onDownload: () -> Unit) {
             }
         }
     }
+
+    if (isEqualizing) EqualizerDialog(onDismiss = { isEqualizing = false })
 
     if (isAdding && track != null) {
         AddTrackDialog(
