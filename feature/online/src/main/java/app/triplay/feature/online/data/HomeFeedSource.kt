@@ -42,15 +42,19 @@ internal object HomeFeedSource {
                 services = OnlineService.entries - OnlineService.YOUTUBE,
                 query = NEW_MUSIC_QUERY,
             )
+            val surprise = searchAll(
+                services = listOf(OnlineService.YOUTUBE),
+                query = HomeChip.entries.mapNotNull { it.query }.random(),
+            )
             listOf(
                 relatedTo(seeds),
                 trending(),
-            ) + others
+            ) + surprise + others
         }
         val mix = mixFeed(
             sources = sources.map { it.shuffled() },
             recentUrls = recentUrls,
-        )
+        ).shuffled()
         // A direct search reports the real problem, such as no connection, when nothing loaded.
         mix.ifEmpty {
             search(

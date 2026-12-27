@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-26
+
+### Added
+- A song that fails or keeps loading is retried 3 times, then skipped.
+
+### Changed
+- Online Home shows a random selection after you leave the app and come back.
+- A divider above the player tabs, and icons for choosing and removing lyrics.
+
 ## [0.19.2] - 2026-12-26
 
 ### Fixed

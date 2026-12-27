@@ -13,6 +13,7 @@ import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.OnlineInfoLoader
 import app.triplay.feature.online.data.StreamResolver
 import app.triplay.feature.online.data.searchOtherServices
+import app.triplay.feature.online.data.withRetries
 import app.triplay.feature.online.model.OnlineItem
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -138,10 +139,12 @@ internal object OnlineAutoNext {
 
     private suspend fun start(item: OnlineItem, isGoingBack: Boolean = false): Boolean {
         val streams = try {
-            StreamResolver.resolvePlayback(
-                item.service,
-                item.url,
-            )
+            withRetries {
+                StreamResolver.resolvePlayback(
+                    item.service,
+                    item.url,
+                )
+            }
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {

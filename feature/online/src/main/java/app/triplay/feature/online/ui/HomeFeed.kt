@@ -18,7 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.triplay.feature.online.R
 import app.triplay.feature.online.data.HomeChip
 import app.triplay.feature.online.data.HomeFeedController
@@ -32,9 +35,12 @@ internal fun HomeFeed(handler: OnlineActionHandler) {
     val context = LocalContext.current
     val state by HomeFeedController.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(key1 = Unit) {
-        OnlineHistory.load(context)
-        HomeFeedController.loadIfEmpty()
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(key1 = owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            OnlineHistory.load(context)
+            HomeFeedController.loadIfEmpty()
+        }
     }
 
     HomeChips(selected = state.chip)

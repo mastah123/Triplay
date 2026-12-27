@@ -12,11 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,11 +129,14 @@ internal fun LyricsPanel(state: NowPlayingState) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { picker.launch(arrayOf("*/*")) }) {
-                Text(text = stringResource(R.string.music_lyrics_choose))
+            IconButton(onClick = { picker.launch(arrayOf("*/*")) }) {
+                Icon(
+                    imageVector = Icons.Rounded.FolderOpen,
+                    contentDescription = stringResource(R.string.music_lyrics_choose),
+                )
             }
             if (content != null) {
-                TextButton(
+                IconButton(
                     onClick = {
                         LyricsStore.remove(
                             context,
@@ -138,7 +145,10 @@ internal fun LyricsPanel(state: NowPlayingState) {
                         content = null
                     },
                 ) {
-                    Text(text = stringResource(R.string.music_lyrics_remove))
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = stringResource(R.string.music_lyrics_remove),
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {

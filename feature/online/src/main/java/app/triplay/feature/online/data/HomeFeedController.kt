@@ -27,13 +27,19 @@ internal object HomeFeedController {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loadJob: Job? = null
+    private var isStale = false
 
     private val stateInternal = MutableStateFlow(value = HomeUiState())
     val state: StateFlow<HomeUiState> = stateInternal.asStateFlow()
 
     fun loadIfEmpty() {
         val current = stateInternal.value
-        if (current.items.isEmpty() && !current.isLoading) refresh()
+        if ((current.items.isEmpty() || isStale) && !current.isLoading) refresh()
+    }
+
+    /** Makes the next visit load a new random selection. */
+    fun markStale() {
+        isStale = true
     }
 
     fun select(chip: HomeChip) {
@@ -43,6 +49,7 @@ internal object HomeFeedController {
     }
 
     fun refresh() {
+        isStale = false
         val chip = stateInternal.value.chip
         loadJob?.cancel()
         stateInternal.update {

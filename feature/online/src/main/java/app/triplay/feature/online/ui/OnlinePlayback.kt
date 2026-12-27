@@ -17,6 +17,7 @@ import app.triplay.feature.online.R
 import app.triplay.feature.online.data.OnlineHistory
 import app.triplay.feature.online.data.PlaybackStreams
 import app.triplay.feature.online.data.StreamResolver
+import app.triplay.feature.online.data.withRetries
 import app.triplay.feature.online.model.DownloadRecord
 import app.triplay.feature.online.model.OnlineItem
 import app.triplay.feature.online.model.OnlineService
@@ -57,6 +58,8 @@ internal suspend fun playOnlineVideo(
     siblings = siblings,
 )
 
+private const val MAX_SKIPS = 3
+
 private suspend fun playOnline(
     context: Context,
     service: OnlineService,
@@ -64,6 +67,7 @@ private suspend fun playOnline(
     asVideo: Boolean,
     startPositionMs: Long,
     siblings: List<OnlineItem>,
+    skips: Int = 0,
 ) {
     MusicSettings.initialize(context)
     val playable = item.copy(service = service)
@@ -72,7 +76,23 @@ private suspend fun playOnline(
             service,
             item.url,
         )
-    } ?: return
+    }
+    if (streams == null) {
+        val index = siblings.indexOfFirst { it.url == item.url }
+        val next = siblings.getOrNull(index + 1)
+        if (index >= 0 && next != null && skips < MAX_SKIPS) {
+            playOnline(
+                context = context,
+                service = next.service,
+                item = next,
+                asVideo = asVideo,
+                startPositionMs = 0L,
+                siblings = siblings,
+                skips = skips + 1,
+            )
+        }
+        return
+    }
     if (asVideo && streams.videos.isEmpty()) context.showMessage(R.string.online_no_video)
     startOnlineStream(
         item = playable,
@@ -206,7 +226,7 @@ private suspend fun <T : Any> resolveStream(
     resolve: suspend () -> T?,
 ): T? {
     val stream = try {
-        resolve()
+        withRetries(resolve)
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {

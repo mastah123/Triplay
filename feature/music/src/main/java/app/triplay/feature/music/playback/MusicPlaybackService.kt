@@ -59,6 +59,7 @@ class MusicPlaybackService : MediaSessionService() {
             }
         }
 
+        player.addListener(PlaybackRecovery(player))
         val sessionBuilder = MediaSession.Builder(
             this,
             OnlineSkipPlayer(player),
