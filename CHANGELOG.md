@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-27
+
+### Added
+- Import a public YouTube playlist from the Online menu.
+- Backup and restore under More.
+
 ## [0.21.0] - 2026-12-26
 
 ### Added

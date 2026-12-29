@@ -26,6 +26,8 @@ private val menuSections = listOf(
 @Composable
 internal fun OnlineHeader(section: OnlineSection, onSelect: (OnlineSection) -> Unit) {
     var showMenu by remember { mutableStateOf(value = false) }
+    var isImporting by remember { mutableStateOf(value = false) }
+    if (isImporting) ImportPlaylistDialog(onDismiss = { isImporting = false })
     val isHome = section == OnlineSection.HOME
     NextTopAppBar(
         title = if (isHome) {
@@ -61,6 +63,15 @@ internal fun OnlineHeader(section: OnlineSection, onSelect: (OnlineSection) -> U
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false },
                     ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(text = stringResource(R.string.online_import_playlist))
+                            },
+                            onClick = {
+                                showMenu = false
+                                isImporting = true
+                            },
+                        )
                         menuSections.forEach { entry ->
                             DropdownMenuItem(
                                 text = { Text(text = stringResource(entry.titleRes)) },

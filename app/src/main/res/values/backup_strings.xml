@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_description">Covers playlists, favorites, music and online history, and music settings. Downloads and videos are not included.</string>
+    <string name="backup_save">Save backup</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_replace_warning">This replaces your current playlists, history and music settings, then restarts the app.</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">That did not work</string>
+</resources>

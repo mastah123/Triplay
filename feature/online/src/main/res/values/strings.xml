@@ -60,4 +60,9 @@
     <string name="online_add_favorite">Add to favorites</string>
     <string name="online_remove_favorite">Remove from favorites</string>
     <string name="online_add_playlist">Add to playlist</string>
+    <string name="online_import_playlist">Import playlist</string>
+    <string name="online_import_hint">YouTube playlist link</string>
+    <string name="online_import">Import</string>
+    <string name="online_import_done">Playlist imported. Find it under Music, Playlists.</string>
+    <string name="online_import_failed">Could not import. Check that the playlist is public.</string>
 </resources>

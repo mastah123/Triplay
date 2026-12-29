@@ -46,6 +46,16 @@ object MusicPlaylists {
         return updated.last().id
     }
 
+    /** A new playlist that already holds [tracks]. */
+    fun createWithTracks(name: String, tracks: List<SavedTrack>) {
+        val id = create(name)
+        change { lists ->
+            lists.map { list ->
+                if (list.id == id) list.copy(tracks = tracks.distinctBy { it.url }) else list
+            }
+        }
+    }
+
     fun addTrack(playlistId: Long, track: SavedTrack) = change {
         val lists = if (playlistId == FAVORITES_ID) it.withFavorites() else it
         lists.withTrack(
