@@ -107,6 +107,21 @@ internal fun AddToPlaylistDialog(song: Song, onDismiss: () -> Unit) {
     )
 }
 
+/** Puts several songs in a playlist. */
+@Composable
+internal fun AddSongsDialog(songIds: List<Long>, onDismiss: () -> Unit) {
+    PlaylistPicker(
+        contains = { it.songIds.containsAll(songIds) },
+        onAdd = { playlistId ->
+            MusicPlaylists.addSongs(
+                playlistId,
+                songIds,
+            )
+        },
+        onDismiss = onDismiss,
+    )
+}
+
 /** Puts an online item in a playlist. */
 @Composable
 fun AddTrackDialog(track: SavedTrack, onDismiss: () -> Unit) {

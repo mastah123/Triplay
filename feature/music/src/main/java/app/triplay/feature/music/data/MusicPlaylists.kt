@@ -56,6 +56,16 @@ object MusicPlaylists {
         }
     }
 
+    fun addSongs(playlistId: Long, songIds: List<Long>) = change { current ->
+        val lists = if (playlistId == FAVORITES_ID) current.withFavorites() else current
+        songIds.fold(lists) { updated, songId ->
+            updated.withSong(
+                playlistId,
+                songId,
+            )
+        }
+    }
+
     fun addTrack(playlistId: Long, track: SavedTrack) = change {
         val lists = if (playlistId == FAVORITES_ID) it.withFavorites() else it
         lists.withTrack(

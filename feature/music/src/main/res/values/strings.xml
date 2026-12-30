@@ -101,4 +101,17 @@
     <string name="music_preset_bass">Bass boost</string>
     <string name="music_preset_vocal">Vocal</string>
     <string name="music_preset_treble">Treble</string>
+    <string name="music_action_play">Play</string>
+    <string name="music_action_move">Move</string>
+    <string name="music_action_copy">Copy</string>
+    <string name="music_action_delete">Delete</string>
+    <string name="music_action_more">More</string>
+    <string name="music_action_queue">Add to queue</string>
+    <string name="music_action_share">Share</string>
+    <string name="music_delete_files">Delete the selected song files?</string>
+    <string name="music_files_done">Done</string>
+    <string name="music_files_failed">Some files could not be changed</string>
+    <string name="music_selection_close">Clear selection</string>
+    <string name="music_selected_count">%1$d / %2$d selected</string>
+    <string name="music_select_all">Select all</string>
 </resources>

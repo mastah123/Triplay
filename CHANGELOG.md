@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-29
+
+### Added
+- Long-press to select songs, then play, move, copy, delete or use More.
+
+### Changed
+- The video selection bar shows Play, Move, Copy, Delete and More.
+
+### Fixed
+- Selection actions hidden behind the navigation bar inside folders.
+
 ## [0.22.0] - 2026-12-27
 
 ### Added

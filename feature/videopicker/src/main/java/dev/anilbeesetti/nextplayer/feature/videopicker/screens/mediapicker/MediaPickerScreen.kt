@@ -149,7 +149,7 @@ internal fun MediaPickerScreenContent(
 
     BindTopLevelBottomBarVisible(
         visible =
-            state.folderName != null || !selectionManager.isInSelectionMode,
+            !selectionManager.isInSelectionMode,
     )
 
     MediaSelectionScaffold(

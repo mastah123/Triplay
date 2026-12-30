@@ -34,6 +34,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -954,23 +956,9 @@ private fun SelectionActionsSheet(
                 )
                 SelectionAction(
                     isTv = isTv,
-                    imageVector = NextIcons.PlaylistAdd,
-                    title = stringResource(R.string.add_to_playlist),
-                    onClick = onAddToPlaylistAction,
-                )
-                if (showRenameAction) {
-                    SelectionAction(
-                        isTv = isTv,
-                        imageVector = NextIcons.Edit,
-                        title = stringResource(R.string.rename),
-                        onClick = onRenameAction,
-                    )
-                }
-                SelectionAction(
-                    isTv = isTv,
-                    imageVector = NextIcons.Share,
-                    title = stringResource(R.string.share),
-                    onClick = onShareAction,
+                    imageVector = NextIcons.Move,
+                    title = stringResource(R.string.move),
+                    onClick = onMoveAction,
                 )
                 SelectionAction(
                     isTv = isTv,
@@ -980,33 +968,74 @@ private fun SelectionActionsSheet(
                 )
                 SelectionAction(
                     isTv = isTv,
-                    imageVector = NextIcons.Move,
-                    title = stringResource(R.string.move),
-                    onClick = onMoveAction,
-                )
-                if (showInfoAction) {
-                    SelectionAction(
-                        isTv = isTv,
-                        imageVector = NextIcons.Info,
-                        title = stringResource(id = R.string.info),
-                        onClick = onInfoAction,
-                    )
-                }
-                if (showHideAction) {
-                    SelectionAction(
-                        isTv = isTv,
-                        imageVector = NextIcons.HideSource,
-                        title = stringResource(id = R.string.hide),
-                        onClick = onHideAction,
-                    )
-                }
-                SelectionAction(
-                    isTv = isTv,
                     imageVector = NextIcons.Delete,
-                    title = stringResource(id = R.string.delete),
+                    title = stringResource(R.string.delete),
                     onClick = onDeleteAction,
                 )
+                Box {
+                    var showMore by remember { mutableStateOf(value = false) }
+                    SelectionAction(
+                        isTv = isTv,
+                        imageVector = NextIcons.MoreVert,
+                        title = stringResource(R.string.selection_more),
+                        onClick = { showMore = true },
+                    )
+                    DropdownMenu(
+                        expanded = showMore,
+                        onDismissRequest = { showMore = false },
+                    ) {
+                        MoreAction(
+                            titleRes = R.string.add_to_playlist,
+                            onClick = {
+                                showMore = false
+                                onAddToPlaylistAction()
+                            },
+                        )
+                        MoreAction(
+                            titleRes = R.string.share,
+                            onClick = {
+                                showMore = false
+                                onShareAction()
+                            },
+                        )
+                        if (showRenameAction) {
+                            MoreAction(
+                                titleRes = R.string.rename,
+                                onClick = {
+                                    showMore = false
+                                    onRenameAction()
+                                },
+                            )
+                        }
+                        if (showInfoAction) {
+                            MoreAction(
+                                titleRes = R.string.info,
+                                onClick = {
+                                    showMore = false
+                                    onInfoAction()
+                                },
+                            )
+                        }
+                        if (showHideAction) {
+                            MoreAction(
+                                titleRes = R.string.hide,
+                                onClick = {
+                                    showMore = false
+                                    onHideAction()
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun MoreAction(titleRes: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text = stringResource(titleRes)) },
+        onClick = onClick,
+    )
 }
