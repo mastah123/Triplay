@@ -53,13 +53,9 @@ data class BackupArchive(
         private fun typed(value: Any): JsonElement {
             val (type, content) = when (value) {
                 is Boolean -> "boolean" to JsonPrimitive(value)
-
                 is Int -> "int" to JsonPrimitive(value)
-
                 is Long -> "long" to JsonPrimitive(value)
-
                 is Float -> "float" to JsonPrimitive(value)
-
                 else -> "string" to JsonPrimitive(value.toString())
             }
             return JsonObject(
@@ -75,13 +71,9 @@ data class BackupArchive(
             val content = entry.getValue("value").jsonPrimitive
             return when (entry.getValue("type").jsonPrimitive.content) {
                 "boolean" -> content.boolean
-
                 "int" -> content.int
-
                 "long" -> content.long
-
                 "float" -> content.float
-
                 else -> content.content
             }
         }

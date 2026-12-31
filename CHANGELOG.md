@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-30
+
+### Fixed
+- Code style violations that failed the lint step.
+
 ## [0.23.0] - 2026-12-29
 
 ### Added
