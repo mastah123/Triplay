@@ -27,6 +27,7 @@ import app.triplay.feature.music.data.searchSongs
 import app.triplay.feature.music.data.sortSongs
 import app.triplay.feature.music.lastplayed.LastPlayed
 import app.triplay.feature.music.lastplayed.LastPlayedEntry
+import app.triplay.feature.music.playback.PlaylistContinuation
 import app.triplay.feature.music.settings.MusicSettings
 
 private const val PLAYLISTS_TAB = 4
@@ -115,7 +116,13 @@ internal fun LibraryBrowser(
                 playlist.size,
             ),
             tracks = playlist.tracks,
-            onPlayTrack = { onResumeOnline(it.toLastPlayedEntry()) },
+            onPlayTrack = { track ->
+                PlaylistContinuation.set(
+                    startUrl = track.url,
+                    rest = playlist.tracks.dropWhile { it.url != track.url }.drop(1),
+                )
+                onResumeOnline(track.toLastPlayedEntry())
+            },
             onRemoveTrack = {
                 MusicPlaylists.removeTrack(
                     playlist.id,

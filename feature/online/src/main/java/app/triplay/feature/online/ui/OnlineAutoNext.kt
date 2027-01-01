@@ -5,6 +5,7 @@ import android.util.Log
 import app.triplay.feature.music.playback.MusicController
 import app.triplay.feature.music.playback.OnlineInfo
 import app.triplay.feature.music.playback.PlaybackEnded
+import app.triplay.feature.music.playback.PlaylistContinuation
 import app.triplay.feature.music.playback.UpNext
 import app.triplay.feature.music.playback.UpNextEntry
 import app.triplay.feature.music.settings.MusicSettings
@@ -41,6 +42,9 @@ internal object OnlineAutoNext {
     private val items = mutableMapOf<String, OnlineItem>()
     private val played = mutableSetOf<String>()
 
+    /** Items the user queued or that belong to the saved playlist being played. */
+    private val queuedByUser = mutableSetOf<String>()
+
     /** Starts a fresh list for an item the user chose outside Up Next. */
     suspend fun remember(
         context: Context,
@@ -53,13 +57,44 @@ internal object OnlineAutoNext {
         listen(context.applicationContext)
         OnlineHistory.load(context)
         wantsVideo = asVideo
+        val playlist = PlaylistContinuation.take(item.url).map {
+            OnlineItem(
+                url = it.url,
+                title = it.title,
+                uploader = it.artist,
+                thumbnailUrl = it.artworkUrl,
+                durationSeconds = 0L,
+                isLive = false,
+            )
+        }
+        val kept = playlist.ifEmpty {
+            UpNext.entries.value.filter { it.id in queuedByUser }.mapNotNull { items[it.id] }
+        }
+        queuedByUser.clear()
+        queuedByUser.addAll(kept.map { it.url })
         show(
             item = item,
-            queued = emptyList(),
+            queued = kept,
             related = related,
             siblings = siblings,
         )
         mixInOtherServices(item)
+    }
+
+    /** Adds an item to Up Next. False when nothing online is playing to queue it behind. */
+    fun enqueue(item: OnlineItem, isNext: Boolean): Boolean {
+        if (current == null || !MusicController.state.value.isOnline) return false
+        items[item.url] = item
+        queuedByUser += item.url
+        publish(
+            insertQueued(
+                list = UpNext.entries.value.mapNotNull { items[it.id] },
+                item = item,
+                userUrls = queuedByUser,
+                isNext = isNext,
+            ),
+        )
+        return true
     }
 
     private fun mixInOtherServices(item: OnlineItem) {
@@ -67,13 +102,15 @@ internal object OnlineAutoNext {
         mixing = scope.launch {
             val others = searchOtherServices(item)
             if (current?.url != item.url) return@launch
-            publish(
-                blendUpNext(
-                    queue = UpNext.entries.value.mapNotNull { items[it.id] },
-                    others = others,
-                    playedUrls = played,
-                ),
+            val (mine, suggested) = UpNext.entries.value
+                .mapNotNull { items[it.id] }
+                .partition { it.url in queuedByUser }
+            val blended = blendUpNext(
+                queue = suggested,
+                others = others,
+                playedUrls = played,
             )
+            publish((mine + blended).distinctBy { it.url })
         }
     }
 
@@ -102,8 +139,10 @@ internal object OnlineAutoNext {
 
     private fun onEnded(ended: PlaybackEnded) {
         if (ended.onlineUrl == null || ended.onlineUrl != current?.url) return
-        if (!MusicSettings.state.value.autoNextOnline) return
-        UpNext.entries.value.firstOrNull()?.let { advance(it.id) }
+        val next = UpNext.entries.value.firstOrNull() ?: return
+        // The user's own queue and playlists continue even with auto next switched off.
+        if (!MusicSettings.state.value.autoNextOnline && next.id !in queuedByUser) return
+        advance(next.id)
     }
 
     /** Plays [url] from the list, moving on to the following entry if it cannot be played. */
@@ -183,6 +222,7 @@ internal object OnlineAutoNext {
     ) {
         current?.let { if (!isGoingBack && it.url != item.url) trail.addLast(it) }
         current = item
+        queuedByUser -= item.url
         UpNext.hasPrevious = trail.isNotEmpty()
         played += item.url
         val recent = OnlineHistory.state.value.take(RECENT_LIMIT).map { it.url }

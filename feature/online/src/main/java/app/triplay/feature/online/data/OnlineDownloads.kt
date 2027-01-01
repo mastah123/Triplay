@@ -99,6 +99,15 @@ internal object OnlineDownloads {
         return true
     }
 
+    /** Saves a subtitle file. It is not listed under Downloads. */
+    fun saveCaption(context: Context, fileName: String, url: String): Boolean = start(
+        context = context,
+        url = url,
+        fileName = fileName,
+        isVideo = false,
+        isPart = false,
+    ) != null
+
     /** Hands one file to the system. A part stays private to the app until it is joined. */
     private fun start(
         context: Context,

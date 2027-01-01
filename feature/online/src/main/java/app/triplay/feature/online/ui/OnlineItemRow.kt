@@ -75,14 +75,8 @@ internal fun OnlineItemRow(
                 )
             } else {
                 ItemMenu(
-                    track = SavedTrack(
-                        url = item.url,
-                        title = item.title,
-                        artist = item.uploader,
-                        artworkUrl = item.thumbnailUrl,
-                        service = service.name,
-                    ),
-                    hasVideo = service.hasVideo,
+                    item = item,
+                    service = service,
                     actions = actions,
                 )
             }
@@ -107,7 +101,23 @@ private fun subtitle(item: OnlineItem): String {
 }
 
 @Composable
-private fun ItemMenu(track: SavedTrack, hasVideo: Boolean, actions: ItemActions) {
+private fun ItemMenu(item: OnlineItem, service: OnlineService, actions: ItemActions) {
+    val hasVideo = service.hasVideo
+    val track = SavedTrack(
+        url = item.url,
+        title = item.title,
+        artist = item.uploader,
+        artworkUrl = item.thumbnailUrl,
+        service = service.name,
+    )
+    var isShowingChannel by remember { mutableStateOf(value = false) }
+    if (isShowingChannel) {
+        ChannelDialog(
+            service = service,
+            itemUrl = item.url,
+            onDismiss = { isShowingChannel = false },
+        )
+    }
     var isExpanded by remember { mutableStateOf(value = false) }
     var isAdding by remember { mutableStateOf(value = false) }
     val context = LocalContext.current
@@ -150,21 +160,18 @@ private fun ItemMenu(track: SavedTrack, hasVideo: Boolean, actions: ItemActions)
                 )
             }
             MenuEntry(
-                labelRes = R.string.online_download_audio,
+                labelRes = R.string.online_download_title,
                 onClick = {
                     isExpanded = false
-                    actions.onDownloadAudio()
+                    actions.onDownload()
                 },
             )
-            if (hasVideo) {
-                MenuEntry(
-                    labelRes = R.string.online_download_video,
-                    onClick = {
-                        isExpanded = false
-                        actions.onDownloadVideo()
-                    },
-                )
-            }
+            ItemExtraEntries(
+                item = item,
+                service = service,
+                onClose = { isExpanded = false },
+                onShowChannel = { isShowingChannel = true },
+            )
             MenuEntry(
                 labelRes = if (isFavorite) {
                     R.string.online_remove_favorite
@@ -197,7 +204,7 @@ private fun ItemMenu(track: SavedTrack, hasVideo: Boolean, actions: ItemActions)
 }
 
 @Composable
-private fun MenuEntry(labelRes: Int, onClick: () -> Unit) {
+internal fun MenuEntry(labelRes: Int, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(text = stringResource(labelRes)) },
         onClick = onClick,

@@ -65,4 +65,18 @@
     <string name="online_import">Import</string>
     <string name="online_import_done">Playlist imported. Find it under Music, Playlists.</string>
     <string name="online_import_failed">Could not import. Check that the playlist is public.</string>
+    <string name="online_download_title">Download</string>
+    <string name="online_download_file_name">File name</string>
+    <string name="online_download_video_kind">Video</string>
+    <string name="online_download_audio_kind">Audio</string>
+    <string name="online_download_captions_kind">Captions</string>
+    <string name="online_play_next">Play next</string>
+    <string name="online_add_queue">Add to queue</string>
+    <string name="online_queued">Added to Up Next</string>
+    <string name="online_share">Share</string>
+    <string name="online_open_browser">Open in browser</string>
+    <string name="online_show_channel">Show channel</string>
+    <string name="online_channel_failed">Could not load this channel</string>
+    <string name="online_mark_watched">Mark as watched</string>
+    <string name="online_marked_watched">Added to history</string>
 </resources>

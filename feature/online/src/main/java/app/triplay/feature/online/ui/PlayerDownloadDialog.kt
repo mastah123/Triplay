@@ -27,7 +27,7 @@ internal fun PlayerDownloadDialog(pageUrl: String, serviceName: String, onDismis
         ),
         service = OnlineService.entries.firstOrNull { it.name == serviceName }
             ?: OnlineService.YOUTUBE,
-        onlyVideo = null,
+        startWithVideo = false,
         onDismiss = onDismiss,
     )
 }

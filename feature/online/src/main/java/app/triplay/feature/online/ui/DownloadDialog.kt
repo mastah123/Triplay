@@ -3,83 +3,130 @@ package app.triplay.feature.online.ui
 import android.content.Context
 import android.os.Build
 import android.util.Log
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.triplay.feature.music.util.showMessage
 import app.triplay.feature.online.R
-import app.triplay.feature.online.data.DownloadChoice
+import app.triplay.feature.online.data.DownloadOptions
 import app.triplay.feature.online.data.OnlineDownloads
 import app.triplay.feature.online.data.StreamResolver
+import app.triplay.feature.online.data.buildDownloadFileName
+import app.triplay.feature.online.data.fetchSizes
 import app.triplay.feature.online.model.OnlineItem
 import app.triplay.feature.online.model.OnlineService
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Lets the user pick a resolution or audio format. [onlyVideo] limits the list to one kind. */
+/** File name, kind and quality of a download. [startWithVideo] preselects the video list. */
 @Composable
 internal fun DownloadDialog(
     item: OnlineItem,
     service: OnlineService,
-    onlyVideo: Boolean?,
+    startWithVideo: Boolean,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val choices by produceState<List<DownloadChoice>?>(
+    var fileName by remember(item.url) { mutableStateOf(value = item.title) }
+    var kind by remember(item.url) {
+        mutableStateOf(value = if (startWithVideo) DownloadKind.VIDEO else DownloadKind.AUDIO)
+    }
+    var picked by remember(
+        item.url,
+        kind,
+    ) { mutableIntStateOf(value = 0) }
+    val options by produceState<DownloadOptions?>(
         initialValue = null,
         key1 = item.url,
     ) {
-        value = loadChoices(
+        value = loadOptions(
             service = service,
             url = item.url,
-        ).filter { onlyVideo == null || it.isVideo == onlyVideo }
+        )
     }
+    val sizes by produceState(
+        initialValue = emptyMap<String, Long>(),
+        key1 = options,
+    ) {
+        val choices = options?.choices.orEmpty()
+        value = fetchSizes(
+            choices.flatMap {
+                listOfNotNull(
+                    it.stream.url,
+                    it.audio?.url,
+                )
+            },
+        )
+    }
+    val loaded = options
+    val entries = loaded?.let {
+        downloadEntries(
+            options = it,
+            kind = kind,
+            sizes = sizes,
+        )
+    }.orEmpty()
+    val entry = entries.getOrNull(picked)
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.online_download_quality)) },
+        title = { Text(text = stringResource(R.string.online_download_title)) },
         text = {
-            val loaded = choices
-            if (loaded == null) {
-                CircularProgressIndicator()
-            } else if (loaded.isEmpty()) {
-                Text(text = stringResource(R.string.online_download_unavailable))
-            } else {
-                LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
-                    items(items = loaded) { choice ->
-                        ListItem(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    download(
-                                        context = context,
-                                        item = item,
-                                        choice = choice,
-                                    )
-                                    onDismiss()
-                                },
-                            headlineContent = { Text(text = choiceLabel(choice)) },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        )
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = fileName,
+                    onValueChange = { fileName = it },
+                    label = { Text(text = stringResource(R.string.online_download_file_name)) },
+                    singleLine = true,
+                )
+                DownloadKindPicker(
+                    selected = kind,
+                    onSelect = { kind = it },
+                )
+                if (loaded == null) {
+                    CircularProgressIndicator()
+                } else if (entry == null) {
+                    Text(text = stringResource(R.string.online_download_unavailable))
+                } else {
+                    DownloadQualityPicker(
+                        entries = entries,
+                        selected = entry,
+                        onSelect = { picked = it },
+                    )
                 }
             }
         },
         confirmButton = {
+            TextButton(
+                onClick = {
+                    if (entry != null) {
+                        save(
+                            context = context,
+                            item = item.copy(title = fileName.ifBlank { item.title }),
+                            entry = entry,
+                        )
+                    }
+                    onDismiss()
+                },
+                enabled = entry != null,
+            ) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(android.R.string.cancel))
             }
@@ -87,7 +134,7 @@ internal fun DownloadDialog(
     )
 }
 
-private suspend fun loadChoices(service: OnlineService, url: String): List<DownloadChoice> = try {
+private suspend fun loadOptions(service: OnlineService, url: String): DownloadOptions = try {
     StreamResolver.resolveDownloads(
         service = service,
         url = url,
@@ -101,41 +148,37 @@ private suspend fun loadChoices(service: OnlineService, url: String): List<Downl
         "Could not list the qualities",
         exception,
     )
-    emptyList()
+    DownloadOptions()
 }
 
-@Composable
-private fun choiceLabel(choice: DownloadChoice): String {
-    val format = choice.stream.extension.uppercase()
-    return if (choice.isVideo) {
-        stringResource(
-            R.string.online_download_video_choice,
-            choice.stream.height,
-            format,
+private fun save(context: Context, item: OnlineItem, entry: DownloadEntryOption) {
+    val caption = entry.caption
+    val choice = entry.choice
+    val started = if (caption != null) {
+        OnlineDownloads.saveCaption(
+            context = context,
+            fileName = buildDownloadFileName(
+                item.title,
+                item.url,
+                caption.extension,
+            ),
+            url = caption.url,
         )
-    } else {
-        stringResource(
-            R.string.online_download_audio_choice,
-            format,
-            choice.stream.bitrate,
-        )
-    }
-}
-
-private fun download(context: Context, item: OnlineItem, choice: DownloadChoice) {
-    val isTracked = OnlineDownloads.isTracked(
-        item.url,
-        choice.isVideo,
-    )
-    if (isTracked) {
+    } else if (choice == null) {
+        false
+    } else if (OnlineDownloads.isTracked(
+            item.url,
+            choice.isVideo,
+        )) {
         context.showMessage(R.string.online_download_exists)
         return
+    } else {
+        OnlineDownloads.enqueue(
+            context = context,
+            item = item,
+            choice = choice,
+        )
     }
-    val started = OnlineDownloads.enqueue(
-        context = context,
-        item = item,
-        choice = choice,
-    )
     context.showMessage(
         if (started) R.string.online_download_started else R.string.online_download_unavailable,
     )

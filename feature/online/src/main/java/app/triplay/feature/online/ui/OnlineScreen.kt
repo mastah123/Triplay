@@ -96,7 +96,7 @@ fun OnlineScreen(networkContent: @Composable () -> Unit) {
         DownloadDialog(
             item = item,
             service = service,
-            onlyVideo = asVideo,
+            startWithVideo = asVideo,
             onDismiss = { downloadRequest = null },
         )
     }

@@ -20,7 +20,12 @@ internal fun planUpNext(
     return (queued + additions)
         .filter { it.url != currentUrl }
         .distinctBy { it.url }
-        .take(UP_NEXT_LIMIT)
+        .take(
+            maxOf(
+                UP_NEXT_LIMIT,
+                queued.size,
+            ),
+        )
 }
 
 /** [queue] with one of [others] after every second item, without repeats or [playedUrls]. */
@@ -37,4 +42,19 @@ internal fun blendUpNext(
     return (mixed + extras.drop(groups.size))
         .distinctBy { it.url }
         .take(UP_NEXT_LIMIT)
+}
+
+/**
+ * [list] with [item] put first, or after the last of the items the user added earlier,
+ * named by [userUrls].
+ */
+internal fun insertQueued(
+    list: List<OnlineItem>,
+    item: OnlineItem,
+    userUrls: Set<String>,
+    isNext: Boolean,
+): List<OnlineItem> {
+    val others = list.filterNot { it.url == item.url }
+    val position = if (isNext) 0 else others.indexOfLast { it.url in userUrls } + 1
+    return others.take(position) + item + others.drop(position)
 }

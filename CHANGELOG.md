@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-31
+
+### Added
+- Download window with file name, video, audio or captions, and file sizes.
+- Play next, add to queue, share, open in browser, show channel and mark as watched online.
+
+### Fixed
+- Saved playlists play their next online item instead of a recommendation.
+
 ## [0.23.1] - 2026-12-30
 
 ### Fixed

@@ -7,8 +7,7 @@ import app.triplay.feature.online.model.OnlineService
 internal data class ItemActions(
     val onPlayAudio: () -> Unit,
     val onPlayVideo: () -> Unit,
-    val onDownloadAudio: () -> Unit,
-    val onDownloadVideo: () -> Unit,
+    val onDownload: () -> Unit,
     val onRemove: (() -> Unit)? = null,
 )
 
@@ -40,18 +39,11 @@ internal class OnlineActionHandler(
                 siblings,
             )
         },
-        onDownloadAudio = {
+        onDownload = {
             onDownload(
                 item,
                 service,
                 false,
-            )
-        },
-        onDownloadVideo = {
-            onDownload(
-                item,
-                service,
-                true,
             )
         },
         onRemove = onRemove,
